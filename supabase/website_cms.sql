@@ -3,7 +3,7 @@
 -- Toegepast op Supabase (project xftnovnldcdfohqlqgor) als migraties "website_cms_schema" en
 -- "website_cms_seed".
 --
--- Contract met de website (repo motorapp-website): de sleutels in website_blokken. Niet hernoemen
+-- Contract met de website (repo motorwebsite): de sleutels in website_blokken. Niet hernoemen
 -- of verwijderen; toevoegen mag (de website toont een nieuwe sleutel pas als die hem gebruikt).
 --
 -- Lezen: iedereen (de website); blog en pagina's alleen als ze gepubliceerd zijn, FAQ alleen actief.

@@ -20,7 +20,7 @@ flowchart LR
 
   subgraph CF[Cloudflare Pages]
     APP[motorapp<br/>React-PWA]
-    WEB[motorapp-website<br/>Next.js]
+    WEB[motorwebsite<br/>Next.js]
   end
 
   subgraph SB[Supabase  xftnovnldcdfohqlqgor]
@@ -49,7 +49,7 @@ flowchart LR
 | Onderdeel | Repo / plek | Wat |
 |---|---|---|
 | **App** (dit repo) | `Mrjeffa/motorapp` → Cloudflare Pages (project `motorapp`) | Klantportaal én beheer-app in één PWA. |
-| **Website** | `Mrjeffa/motorapp-website` → Cloudflare Pages (project `motorapp-website`) | Publieke site: occasions, werkplaats, formulieren. Zie §11. |
+| **Website** | `Mrjeffa/motorwebsite` → Cloudflare Pages (project `motorwebsite`) | Publieke site: occasions, werkplaats, formulieren. Zie §11. |
 | **Database** | Supabase-project `xftnovnldcdfohqlqgor` (Free plan, regio eu-west-3) | Postgres met Row Level Security, Auth, Realtime, edge functions. |
 | **Achtergrondtaken** | `.github/workflows/` + `inkoop-radar/` (Python) | Inkoop-radar (dagelijks), voorraad-prijscheck (wekelijks), beveiligingstest. |
 | **Foto's** | Cloudinary (cloud `dkfdwnep4`, upload-preset in `lib/foto.js`) | Upload vanuit de app, tonen met transformaties (`/upload/c_scale,w_…/`). |
@@ -609,10 +609,10 @@ functie controleert zelf `is_admin()` waar nodig.
 Secrets (GitHub → Settings → Secrets): `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`,
 `DIGEST_FROM`, `DIGEST_TO`. Zie `inkoop-radar/README.md`.
 
-## 11. Koppeling met de website (`Mrjeffa/motorapp-website`)
+## 11. Koppeling met de website (`Mrjeffa/motorwebsite`)
 
 De website is een Next.js 15-site (App Router, edge-rendering via `@cloudflare/next-on-pages`)
-op Cloudflare Pages (project `motorapp-website`, `https://motorapp-website.pages.dev`; eigen domein
+op Cloudflare Pages (project `motorwebsite`, `https://motorwebsite.pages.dev`; eigen domein
 via `NEXT_PUBLIC_SITE_URL`). Bedrijfsgegevens van de website staan in `src/lib/site.ts`. Hij gebruikt dezelfde database met de
 **publieke** sleutel (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) en
 heeft geen service-role key. Elke pagina wordt per verzoek opgebouwd (geen ISR/cache).
@@ -638,7 +638,7 @@ stallingsaanvraag (tab Stalling, pushmelding).
 
 De website linkt niet naar de app (de app wordt alleen in tekst genoemd).
 
-**Website-beheer (§5b) aan de website-kant** (repo motorapp-website, sinds 26 november 2026):
+**Website-beheer (§5b) aan de website-kant** (repo motorwebsite, sinds 26 november 2026):
 - `src/lib/cms.ts`: één query per bezoek naar `website_blokken` (React `cache`), met terugval
   op de tekst in de code als een veld leeg is, een onbekende code bevat of de database
   onbereikbaar is. Vult `{jaren}`, `{telefoon}`, `{whatsapp}` en `{tarief:…}` in. Ook de
@@ -657,7 +657,7 @@ De website linkt niet naar de app (de app wordt alleen in tekst genoemd).
 Een wijziging in de app staat dus direct op de website (elke pagina wordt per bezoek
 opgebouwd).
 
-**Bekende punten in de website-code** (repo motorapp-website, nog niet aangepast):
+**Bekende punten in de website-code** (repo motorwebsite, nog niet aangepast):
 - Formulieren kijken alleen naar `error`. Sinds november 2026 geeft `maak_afspraak` bij een
   weigering een echte fout, zodat de site "Versturen lukte niet" toont i.p.v. "Bedankt"; de
   precieze reden (`error.message`) wordt nog niet getoond.

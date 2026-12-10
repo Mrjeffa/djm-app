@@ -1,12 +1,12 @@
 // Hulpfuncties voor "Website aanpassen" (components/WebsiteBeheer.jsx).
-// De website (repo motorapp-website) leest dezelfde tabellen; de regels hier volgen het
+// De website (repo motorwebsite) leest dezelfde tabellen; de regels hier volgen het
 // werkplan en de database-checks in supabase/website_cms.sql.
 
 import { bedrijf } from "./bedrijf.js";
 
 // Eén plek voor het adres van de website ("Bekijk op website"): het website-adres uit de
 // bedrijfsgegevens, anders het Cloudflare-adres van de website
-const STANDAARD_SITE = "https://motorapp-website.pages.dev";
+const STANDAARD_SITE = "https://motorwebsite.pages.dev";
 const siteUrl = () => (/^https?:\/\//.test(bedrijf().website || "") ? bedrijf().website.replace(/\/+$/, "") : STANDAARD_SITE);
 export const SITE_URL = siteUrl();
 export const SITE_HOST = SITE_URL.replace(/^https?:\/\//, "");
