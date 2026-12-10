@@ -137,7 +137,7 @@ def maak_mail(resultaten, mislukt=0):
         {in_orde}</p>
       </div>
       <table style="width:100%;border-collapse:collapse;border-top:1px solid #eee">{''.join(motor_html(r) for r in aandacht)}</table>
-      <p style="color:#999;font-size:11px;margin-top:16px">Automatisch gegenereerd door de DJM voorraad-prijscheck. Details en "Check prijs" vind je in de app onder Voorraad.</p>
+      <p style="color:#999;font-size:11px;margin-top:16px">Automatisch gegenereerd door de voorraad-prijscheck van de Motorapp. Details en "Check prijs" vind je in de app onder Voorraad.</p>
     </div>"""
     return onderwerp, html
 

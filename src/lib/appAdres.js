@@ -1,7 +1,7 @@
 // Het vaste adres van de app. Cloudflare Pages geeft daarnaast elke deploy een eigen adres
-// (bv. d7c2cd55.djm-app.pages.dev) en elke branch een testadres. Zo'n adres blijft altijd op
+// (bv. d7c2cd55.motorapp.pages.dev) en elke branch een testadres. Zo'n adres blijft altijd op
 // die ene versie staan: wie de app daar opent of op het beginscherm zet, krijgt nooit updates.
-export const APP_URL = "https://djm-app.pages.dev";
+export const APP_URL = "https://motorapp.pages.dev";
 const VAST = new URL(APP_URL).hostname;
 
 // Draait de app op een deploy- of testadres in plaats van het vaste adres?

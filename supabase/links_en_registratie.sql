@@ -94,10 +94,10 @@ BEGIN
   IF NEW.status IS DISTINCT FROM OLD.status
      AND NOT (koppelt AND NEW.status = 'in_afwachting')
      AND NOT (ontkoppelt AND NEW.status = 'gearchiveerd') THEN
-    RAISE EXCEPTION 'Status kan alleen door De Jonge Motoren gewijzigd worden';
+    RAISE EXCEPTION 'Status kan alleen door de zaak gewijzigd worden';
   END IF;
   IF NEW.email IS DISTINCT FROM OLD.email THEN
-    RAISE EXCEPTION 'E-mailadres kan alleen door De Jonge Motoren gewijzigd worden';
+    RAISE EXCEPTION 'E-mailadres kan alleen door de zaak gewijzigd worden';
   END IF;
   RETURN NEW;
 END; $function$;

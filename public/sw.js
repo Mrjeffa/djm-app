@@ -1,10 +1,10 @@
-// Service worker van De Jonge Motoren.
+// Service worker van de Motorapp.
 // - Maakt de app installeerbaar en laat hem starten zonder netwerk (laatste versie).
 // - Toont pushmeldingen voor de beheerder (verstuurd door edge function push-melding).
 // Bewust zuinig: alleen eigen bestanden worden gecachet, nooit Supabase/Cloudinary
 // (gegevens en inloggen gaan altijd live naar de server).
 
-const CACHE = "djm-v2";
+const CACHE = "motorapp-v3";
 const MAX_ASSETS = 80; // oude bestanden van eerdere versies opruimen
 
 self.addEventListener("install", (e) => {
@@ -79,7 +79,7 @@ self.addEventListener("fetch", (e) => {
 self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || "De Jonge Motoren", {
+  e.waitUntil(self.registration.showNotification(d.title || "Melding", {
     body: d.body || "",
     icon: "/icons/icon-192.png",
     badge: "/icons/badge-96.png",

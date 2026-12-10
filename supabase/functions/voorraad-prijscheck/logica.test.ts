@@ -47,13 +47,13 @@ const a = (prijs: number | null, bouwjaar: number, km: number, x: Partial<Aanbod
 const lijst = concurrentenUit([
   a(7600, 2020, 21000), a(7400, 2020, 19000), a(7000, 2020, 35000),            // 35.000 km: te ver weg
   a(6900, 2019, 20000), a(7100, 2020, 20000, { btw: true }), a(null, 2020, 20000), // ander jaar / BTW / geen prijs
-  a(7200, 2020, 20000, { dealer: "De Jonge Motoren" }), a(9900, 2020, 0, { nieuw: true }),
+  a(7200, 2020, 20000, { dealer: "MST Motor Service Tholen" }), a(9900, 2020, 0, { nieuw: true }),
 ], 2020, 20000);
 gelijk(lijst.map((c) => c.prijs), [7400, 7600], "concurrentenUit");
 
 // marktAanbod: alle bruikbare van hetzelfde jaar (ook met veel meer km), goedkoopste eerst
 gelijk(marktAanbod([a(7000, 2020, 45000), a(7600, 2020, 21000), a(6900, 2019, 20000), a(5000, 2020, 0, { nieuw: true }),
-  a(6000, 2020, 50000, { dealer: "De Jonge Motoren" })], 2020).map((c) => c.prijs), [7000, 7600], "marktAanbod");
+  a(6000, 2020, 50000, { dealer: "MST Motor Service Tholen" })], 2020).map((c) => c.prijs), [7000, 7600], "marktAanbod");
 
 // Lokprijs: mediaan van dezelfde motoren met 20–30.000 km meer (anders 15–40.000), op €50 omlaag
 const m = (prijs: number, km: number) => ({ prijs, bouwjaar: 2020, km, dealer: "X", url: null });

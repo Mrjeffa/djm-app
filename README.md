@@ -1,6 +1,17 @@
-# De Jonge Motoren — App
+# Motorapp
 
-React/Vite-app (PWA) met Supabase als database/login, gehost op **Cloudflare Pages**.
+App voor motorzaken: beheer (klanten, motoren, agenda, werkplaats met onderhoudslijst en factuur,
+voorraad, winterstalling, inkoop-radar, website-beheer) en een klantportaal ("Mijn Garage").
+React/Vite-app (PWA) met Supabase als database/login, gehost op **Cloudflare Pages**
+(project `motorapp`, adres `https://motorapp.pages.dev`).
+
+## Per motorzaak instellen
+- **Bedrijfsgegevens** (naam, adres, telefoon, WhatsApp, e-mail, KvK, btw): Admin → Instellingen →
+  Bedrijfsgegevens (`instellingen.bedrijf`). Ze staan in het logo, het klantportaal,
+  agenda-uitnodigingen en het privacybeleid.
+- **Logo en iconen**: `public/icons/` en `public/manifest.webmanifest` (naam op het beginscherm).
+- **Demo-gegevens**: `supabase/demo-data.sql` vult een lege database met verzonnen klanten,
+  motoren, afspraken, voorraad en winterstalling (herhaalbaar).
 
 ## Deployen (Cloudflare Pages)
 Cloudflare Pages bouwt automatisch bij elke push naar `main`

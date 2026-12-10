@@ -1,4 +1,4 @@
-// "Website aanpassen": beheer van de inhoud van www.dejongemotoren.nl vanuit de app.
+// "Website aanpassen": beheer van de inhoud van de website vanuit de app.
 // Gestart vanuit Instellingen (alleen beheerder). Vaste velden per pagina, geen vrije
 // paginabouwer: de admin past teksten en foto's aan, de website bepaalt de opmaak.
 //
@@ -10,7 +10,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { supabase as sb } from "../lib/supabase.js";
 import { uploadAfbeelding } from "../lib/foto.js";
 import {
-  SITE_URL, SITE_HOST, PAGINAS, SEO_PADEN, SEO_ACHTERVOEGSEL, FAQ_GROEPEN, BLOG_CATEGORIEEN,
+  SITE_URL, SITE_HOST, PAGINAS, SEO_PADEN, seoAchtervoegsel, FAQ_GROEPEN, BLOG_CATEGORIEEN,
   VASTE_CODES, tariefCode, tariefTekst, vulCodesIn, tekstFouten, afbeeldingFouten, blokFouten,
   maakSlug, isSlug, isInternPad, isWebadres, telWoorden, lijktOp, voorbeeldUrl, datumTekst,
   datumTijdTekst, vandaagIso,
@@ -153,7 +153,7 @@ function AfbeeldingVeld({ T, s, waarde, onChange, formaat, optioneel = false }) 
         <div style={{ marginTop: 10 }}>
           <label style={s.label}>Omschrijving (alt-tekst, voor Google en schermlezers)</label>
           <TekstVeld T={T} s={s} waarde={a.alt} onChange={(alt) => onChange({ ...a, alt })} max={125} min={10}
-            placeholder="Bijv. Rode Honda CB650R in de showroom van De Jonge Motoren" />
+            placeholder="Bijv. Rode Honda CB650R in de werkplaats" />
         </div>
       )}
     </div>
@@ -215,7 +215,7 @@ function GoogleVoorbeeld({ T, titel, omschrijving, pad, leegTitel = "(huidige ti
     <div style={{ background: "#fff", border: `1px solid ${T.border}`, borderRadius: 8, padding: "12px 14px", fontFamily: "Arial, sans-serif", marginBottom: 12 }}>
       <div style={{ fontSize: 12, color: "#202124" }}>{SITE_HOST}{pad && pad !== "/" ? ` › ${pad.replace(/^\//, "").split("/").join(" › ")}` : ""}</div>
       <div style={{ fontSize: 18, color: "#1a0dab", lineHeight: 1.3, margin: "3px 0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-        {t ? t + SEO_ACHTERVOEGSEL : <span style={{ color: "#70757a", fontStyle: "italic" }}>{leegTitel}</span>}
+        {t ? t + seoAchtervoegsel() : <span style={{ color: "#70757a", fontStyle: "italic" }}>{leegTitel}</span>}
       </div>
       <div style={{ fontSize: 13, color: "#4d5156", lineHeight: 1.5 }}>
         {o || <span style={{ color: "#70757a", fontStyle: "italic" }}>{leegOmschrijving}</span>}
@@ -515,7 +515,7 @@ function BlokkenEditor({ T, s, pagina, naam, pad, tarieven, onDirty }) {
         {o.hulp && <div style={{ fontSize: 11, color: T.muted, marginTop: 4, lineHeight: 1.5 }}>{o.hulp}</div>}
         {seo && /\.titel$/.test(r.sleutel) && (
           <div style={{ fontSize: 11, color: T.muted, marginTop: 4, lineHeight: 1.5 }}>
-            Noem waar het over gaat en de plaats, bv. "Motor onderhoud en reparatie in Tholen". De website zet er "{SEO_ACHTERVOEGSEL.trim()}" achter.
+            Noem waar het over gaat en de plaats, bv. "Motor onderhoud en reparatie in Tholen". De website zet er "{seoAchtervoegsel().trim()}" achter.
           </div>
         )}
         <Fouten T={T} lijst={fouten[r.sleutel]} />
@@ -604,7 +604,7 @@ function FaqItem({ T, s, item, opgeslagen, open, onOpen, onChange, onOpslaan, on
           <TekstVeld T={T} s={s} waarde={item.vraag} onChange={(v) => onChange({ vraag: v })} max={140} min={5} />
           <label style={{ ...s.label, marginTop: 10 }}>Antwoord</label>
           <TekstVeld T={T} s={s} waarde={item.antwoord} onChange={(v) => onChange({ antwoord: v })} max={900} min={20} meerRegels rijen={6} codes tarieven={tarieven}
-            hulp="Begin met het directe antwoord, noem De Jonge Motoren bij naam, 40–100 woorden." />
+            hulp="Begin met het directe antwoord, noem de zaak bij naam, 40–100 woorden." />
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10, marginTop: 10 }}>
             <div>
               <label style={s.label}>Link naar pagina (optioneel)</label>
@@ -1049,7 +1049,7 @@ const SCHRIJFHULP = [
   "Wat houdt het in? Begin met het directe antwoord.",
   "Wat kost het en wat zit erbij inbegrepen?",
   "Hoe lang duurt het, kun je erop wachten?",
-  "Hoe gaat het bij De Jonge Motoren? Eigen werkwijze, merken en ervaring.",
+  "Hoe gaat het bij jullie? Eigen werkwijze, merken en ervaring.",
   "Veelgestelde vragen.",
 ];
 
@@ -1095,7 +1095,7 @@ function PaginaEditor({ T, s, id, sjabloon, volgorde, tarieven, afspraakSoorten,
 
   const controleer = () => {
     const w = [];
-    if (telWoorden(f.inhoud) < 250) w.push("Korte pagina's scoren slecht in Google. Beschrijf jullie werkwijze, wat er precies gebeurt en waarom bij De Jonge Motoren.");
+    if (telWoorden(f.inhoud) < 250) w.push("Korte pagina's scoren slecht in Google. Beschrijf jullie werkwijze, wat er precies gebeurt en waarom bij jullie.");
     if (dienst && !f.prijs_tekst.trim()) w.push("Pagina's met een prijs of vanaf-prijs worden vaker gekozen.");
     for (const p of anderen) {
       if (lijktOp(p.titel, f.titel) || lijktOp(p.intro, f.intro)) w.push(`Deze pagina lijkt op "${p.titel}". Twee bijna gelijke pagina's concurreren met elkaar in Google.`);

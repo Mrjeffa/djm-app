@@ -1,9 +1,14 @@
 // Hulpfuncties voor "Website aanpassen" (components/WebsiteBeheer.jsx).
-// De website (repo djm-website) leest dezelfde tabellen; de regels hier volgen het
+// De website (repo motorapp-website) leest dezelfde tabellen; de regels hier volgen het
 // werkplan en de database-checks in supabase/website_cms.sql.
 
-// Eén plek voor het adres van de website ("Bekijk op website")
-export const SITE_URL = "https://www.dejongemotoren.nl";
+import { bedrijf } from "./bedrijf.js";
+
+// Eén plek voor het adres van de website ("Bekijk op website"): het website-adres uit de
+// bedrijfsgegevens, anders het Cloudflare-adres van de website
+const STANDAARD_SITE = "https://motorapp-website.pages.dev";
+const siteUrl = () => (/^https?:\/\//.test(bedrijf().website || "") ? bedrijf().website.replace(/\/+$/, "") : STANDAARD_SITE);
+export const SITE_URL = siteUrl();
 export const SITE_HOST = SITE_URL.replace(/^https?:\/\//, "");
 
 // Pagina's met vaste velden (website_blokken.pagina) en hun pad op de website
@@ -25,7 +30,8 @@ export const SEO_PADEN = {
   verkopen: "/motor-verkopen", proefrit: "/proefrit", overons: "/over-ons", contact: "/contact",
   onderdelen: "/onderdelen", faq: "/veelgestelde-vragen",
 };
-export const SEO_ACHTERVOEGSEL = " | De Jonge Motoren";
+// Wat de website achter elke Google-titel zet ("%s | <bedrijfsnaam>", zie layout.tsx van de website)
+export const seoAchtervoegsel = () => ` | ${bedrijf().naam}`;
 
 export const FAQ_GROEPEN = [
   { id: "kopen", naam: "Kopen" },
@@ -36,11 +42,10 @@ export const FAQ_GROEPEN = [
 
 export const BLOG_CATEGORIEEN = ["Koopadvies", "Vergelijking", "Verzekering", "Onderhoud", "Nieuws"];
 
-// Variabelen die de website bij elk bezoek invult
+// Variabelen die de website bij elk bezoek invult (voorbeeld = de gegevens van de zaak)
 export const VASTE_CODES = [
-  { code: "{jaren}", uitleg: "aantal jaren", voorbeeld: "25" },
-  { code: "{telefoon}", uitleg: "telefoonnummer", voorbeeld: "0166-606090" },
-  { code: "{whatsapp}", uitleg: "WhatsApp-nummer", voorbeeld: "06-21908697" },
+  { code: "{telefoon}", uitleg: "telefoonnummer", get voorbeeld() { return bedrijf().telefoon; } },
+  { code: "{whatsapp}", uitleg: "WhatsApp-nummer", get voorbeeld() { return bedrijf().whatsapp || bedrijf().telefoon; } },
 ];
 export const tariefCode = (sleutel) => `{tarief:${sleutel}}`;
 export const tariefTekst = (waarde) => {
@@ -51,7 +56,7 @@ export const tariefTekst = (waarde) => {
 // Codes in een tekst invullen met voorbeeldwaarden (voor de voorbeeldweergave)
 export const vulCodesIn = (tekst, tarieven = {}) =>
   String(tekst ?? "")
-    .replace(/\{jaren\}/g, "25").replace(/\{telefoon\}/g, "0166-606090").replace(/\{whatsapp\}/g, "06-21908697")
+    .replace(/\{jaren\}/g, "").replace(/\{telefoon\}/g, bedrijf().telefoon).replace(/\{whatsapp\}/g, bedrijf().whatsapp || bedrijf().telefoon)
     .replace(/\{tarief:([a-z0-9_]+)\}/g, (m, k) => (k in tarieven ? tariefTekst(tarieven[k]) : m));
 
 // ── Controles (zelfde regels als de database, met uitleg voor de beheerder) ──

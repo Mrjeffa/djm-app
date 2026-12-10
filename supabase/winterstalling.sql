@@ -109,12 +109,12 @@ BEGIN
    WHERE bron = 'website' AND regexp_replace(coalesce(telefoon, ''), '[^0-9]', '', 'g') = v_tel
      AND aangemaakt > now() - interval '24 hours';
   IF v_aantal >= 3 THEN
-    RETURN jsonb_build_object('success', false, 'fout', 'Er zijn vandaag al aanvragen met dit telefoonnummer verstuurd. Bel ons op 0166-606090.');
+    RETURN jsonb_build_object('success', false, 'fout', 'Er zijn vandaag al aanvragen met dit telefoonnummer verstuurd. Bel ons.');
   END IF;
   SELECT count(*) INTO v_aantal FROM public.winterstalling
    WHERE bron = 'website' AND aangemaakt > now() - interval '1 hour';
   IF v_aantal >= 30 THEN
-    RETURN jsonb_build_object('success', false, 'fout', 'Het is even erg druk. Probeer het later opnieuw of bel ons op 0166-606090.');
+    RETURN jsonb_build_object('success', false, 'fout', 'Het is even erg druk. Probeer het later opnieuw of bel ons.');
   END IF;
   -- Januari t/m maart: de lopende winter; vanaf april: de komende winter
   v_seizoen := extract(year FROM current_date)::int - CASE WHEN extract(month FROM current_date) < 4 THEN 1 ELSE 0 END;

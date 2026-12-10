@@ -9,6 +9,8 @@ import { naarKm, vanKm, kmTekst } from "../lib/kmstand.js";
 import PushInstellingen from "./PushInstellingen.jsx";
 import AppVersie from "./AppVersie.jsx";
 import { appOrigin } from "../lib/appAdres.js";
+import { bedrijf, merk, useBedrijf, zetBedrijf } from "../lib/bedrijf.js";
+import { SITE_URL } from "../lib/website.js";
 import * as WS from "../lib/winterstalling.js";
 import { STANDAARD_SJABLOON, STATUSSEN, geldigSjabloon, bouwLijst, voortgangTekst, samenvatting, isIngevuld, soortenVan, leesReservekopie, schrijfReservekopie, wisReservekopie } from "../lib/onderhoudslijst.js";
 import { MAX_REGELS, BETAALWIJZEN, naarPrijs, euro as euroCent, leesPrijslijst, prijslijstRijen, VOORBEELD_PRIJSLIJST, zoekInPrijslijst, factuurRegels, regelTotaal, totaalExBtw, bestandsnaam, maakFactuur } from "../lib/factuur.js";
@@ -278,7 +280,7 @@ function UitnodigingModal({klant, onClose}){
   const [gekopieerd, setGekopieerd] = useState(false);
   const [bezig, setBezig] = useState(false);
   const inviteLink = appOrigin();
-  const whatsappTekst = `Hallo ${(klant.naam||"").split(' ')[0]||"motorrijder"}! 👋\n\nBij De Jonge Motoren kunt u uw motorgegevens en servicehistorie inzien via onze app.\n\n📱 Ga naar: ${appOrigin()}\n\nMaak een account aan met uw e-mailadres: ${klant.email}\n\nTot ziens!`;
+  const whatsappTekst = `Hallo ${(klant.naam||"").split(' ')[0]||"motorrijder"}! 👋\n\nBij ${bedrijf().naam} kunt u uw motorgegevens en servicehistorie inzien via onze app.\n\n📱 Ga naar: ${appOrigin()}\n\nMaak een account aan met uw e-mailadres: ${klant.email}\n\nTot ziens!`;
 
   const stuurEmail = async () => {
     setBezig(true);
@@ -434,7 +436,7 @@ function KlantModal({onSave, onClose, voorraad=[], verkoopProps={}}){
         <Field label="E-mail"><input style={s.input} value={f.email} onChange={set("email")} placeholder="email@voorbeeld.nl"/></Field>
         <Field label="Telefoon"><input style={s.input} value={f.telefoon} onChange={set("telefoon")} placeholder="06-12345678"/></Field>
         <Field label="Adres"><input style={s.input} value={f.adres} onChange={set("adres")} placeholder="Straat + nr"/></Field>
-        <Field label="Postcode"><input style={s.input} value={f.postcode} onChange={set("postcode")} placeholder="4691AA"/></Field>
+        <Field label="Postcode"><input style={s.input} value={f.postcode} onChange={set("postcode")} placeholder="1234AB"/></Field>
       </Grid2>
       <Field label="Woonplaats"><input style={s.input} value={f.woonplaats} onChange={set("woonplaats")} placeholder="Stad/dorp"/></Field>
 
@@ -1246,7 +1248,7 @@ function AfspraakModal({afspraken,klanten,voorraad=[],onSave,onClose,geslotenDag
               </Field>
               <Grid2>
                 <Field label="Postcode">
-                  <input style={s.input} value={adres.postcode} onChange={e=>setAdres(p=>({...p,postcode:e.target.value}))} placeholder="4691AA"/>
+                  <input style={s.input} value={adres.postcode} onChange={e=>setAdres(p=>({...p,postcode:e.target.value}))} placeholder="1234AB"/>
                 </Field>
                 <Field label="Woonplaats">
                   <input style={s.input} value={adres.woonplaats} onChange={e=>setAdres(p=>({...p,woonplaats:e.target.value}))} placeholder="Stad/dorp"/>
@@ -3704,7 +3706,7 @@ function FactuurInstellingen({sjabloon=STANDAARD_SJABLOON, onSaveSjabloon=async(
     const ws=utils.aoa_to_sheet(prijslijstRijen((p.data||[]).length?p.data:VOORBEELD_PRIJSLIJST));
     ws["!cols"]=[{wch:12},{wch:52},{wch:24},{wch:18},{wch:18}];
     const wb=utils.book_new(); utils.book_append_sheet(wb,ws,"Prijslijst");
-    writeFile(wb,"Prijslijst De Jonge Motoren.xlsx");
+    writeFile(wb,`Prijslijst ${bedrijf().naam}.xlsx`);
     setPlStatus(null);
   };
   const leesBestand=async(e)=>{
@@ -4775,6 +4777,60 @@ function NieuweCategorieRij({onAdd}){
   );
 }
 
+// ── Bedrijfsgegevens (instellingen.bedrijf): naam, adres en contact van de zaak ──
+// Gebruikt in de app: logo-tekst, klantportaal (contact, agenda-uitnodigingen), privacybeleid.
+const BEDRIJF_VELDEN = [
+  { k:"naam", label:"Bedrijfsnaam *", ph:"Bijv. Motorservice De Weg" },
+  { k:"kort", label:"Korte naam (logo)", ph:"Bijv. MDW" },
+  { k:"straat", label:"Straat en huisnummer", ph:"Bijv. Dorpsstraat 1" },
+  { k:"postcode", label:"Postcode", ph:"1234 AB" },
+  { k:"plaats", label:"Plaats", ph:"Bijv. Tholen" },
+  { k:"telefoon", label:"Telefoon", ph:"06-12345678" },
+  { k:"whatsapp", label:"WhatsApp (leeg = telefoon)", ph:"+31612345678" },
+  { k:"email", label:"E-mail", ph:"info@…" },
+  { k:"website", label:"Website", ph:"https://…" },
+  { k:"kvk", label:"KvK-nummer", ph:"" },
+  { k:"btw", label:"Btw-nummer", ph:"" },
+];
+function BedrijfsgegevensKaart(){
+  const huidig=useBedrijf();
+  const [f,setF]=useState(huidig);
+  const [status,setStatus]=useState(null); // null | "bezig" | "ok" | foutmelding
+  useEffect(()=>{ setF(huidig); },[huidig]);
+  const gewijzigd=BEDRIJF_VELDEN.some(({k})=>(f[k]||"")!==(huidig[k]||""));
+  const bewaar=async()=>{
+    if(!f.naam?.trim()){ setStatus("Vul een bedrijfsnaam in."); return; }
+    setStatus("bezig");
+    const waarde=Object.fromEntries(BEDRIJF_VELDEN.map(({k})=>[k,String(f[k]||"").trim()]));
+    const sb=(await import("../lib/supabase.js")).supabase;
+    const {error}=await sb.from("instellingen").update({bedrijf:waarde}).eq("id",1);
+    if(error){ setStatus("Opslaan mislukt: "+error.message); return; }
+    zetBedrijf(waarde); setStatus("ok"); setTimeout(()=>setStatus(null),2000);
+  };
+  return(
+    <div style={{...s.card,marginBottom:16}}>
+      <div style={s.sectionLabel}>Bedrijfsgegevens</div>
+      <div style={{fontSize:12,color:T.muted,marginBottom:12,lineHeight:1.6}}>
+        Naam, adres en contactgegevens van de zaak. Ze staan in de app (logo, contactpagina en agenda-uitnodigingen voor klanten, privacybeleid). Lege velden worden niet getoond.
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",gap:"0 12px"}}>
+        {BEDRIJF_VELDEN.map(({k,label,ph})=>(
+          <Field key={k} label={label}>
+            <input style={s.input} value={f[k]||""} placeholder={ph} aria-label={label.replace(" *","")}
+              onChange={e=>{ const v=e.target.value; setF(p=>({...p,[k]:v})); if(status&&status!=="bezig") setStatus(null); }}/>
+          </Field>
+        ))}
+      </div>
+      {status&&status!=="ok"&&status!=="bezig"&&<div style={{fontSize:12,color:T.red,marginBottom:8}}>⚠ {status}</div>}
+      <div style={{display:"flex",justifyContent:"flex-end"}}>
+        <button style={{...s.btn,background:status==="ok"?T.green:T.accent,width:"auto",padding:"9px 20px"}} disabled={status==="bezig"||(!gewijzigd&&status!=="ok")} onClick={bewaar}>
+          {status==="ok"?"✓ Opgeslagen!":status==="bezig"?"Bezig…":"Opslaan"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function InstellingenPage({onOpenWebsite,openingstijden,geslotenDagen,onSaveTijden,onToggleGesloten,onVoegGeslotenToe,opmerking="",onSaveOpmerking,dienstenTarieven={},onSaveDiensten,afspraakSoorten=[],onSaveAfspraakSoorten,medewerkers=[],onSaveMedewerkers,afspraakCategorieen=[],onSaveAfspraakCategorieen,verkoopExtras=[],onSaveVerkoopExtras=async()=>{},onderhoudSjabloon=STANDAARD_SJABLOON,onSaveOnderhoudSjabloon=async()=>{},klanten=[],voorraad=[],onImportKlanten=async()=>{},onImportVooraad=async()=>{},inkoopBewaarDagen=5,onSaveInkoopDagen=async()=>{},maxPerDag=1,onSaveMaxPerDag=async()=>{},inkoopPopulair=[],onAddPopulair=async()=>{},onDeletePopulair=async()=>{}}){
   const [tijden,setTijden]=useState(openingstijden||DEFAULT_TIJDEN);
   const [opgeslagen,setOpgeslagen]=useState(false);
@@ -4846,7 +4902,7 @@ function InstellingenPage({onOpenWebsite,openingstijden,geslotenDagen,onSaveTijd
     const wb = utils.book_new();
     utils.book_append_sheet(wb,utils.json_to_sheet(klantenRijen.length?klantenRijen:[{opmerking:"Geen klanten"}]),"Klanten");
     utils.book_append_sheet(wb,utils.json_to_sheet(motorenRijen.length?motorenRijen:[{opmerking:"Geen motoren"}]),"Motoren");
-    writeFile(wb,`djm_klanten_${TODAY}.xlsx`);
+    writeFile(wb,`klanten_${TODAY}.xlsx`);
   };
 
   const exporteerVooraad = async () => {
@@ -4854,7 +4910,7 @@ function InstellingenPage({onOpenWebsite,openingstijden,geslotenDagen,onSaveTijd
     const rijen = (voorraad||[]).map(m=>({id:m.id,kenteken:m.kenteken,merk:m.merk,model:m.model||"",bouwjaar:m.bouwjaar||"",km:m.km||"",km_eenheid:m.km_eenheid||"km",prijs:m.prijs||"",status:m.status,datum_in:m.datum_in||"",chassis_nummer:m.chassis_nummer||"",verkocht_op:m.verkocht_op||""}));
     const wb = utils.book_new();
     utils.book_append_sheet(wb,utils.json_to_sheet(rijen.length?rijen:[{opmerking:"Geen voorraad"}]),"Voorraad");
-    writeFile(wb,`djm_voorraad_${TODAY}.xlsx`);
+    writeFile(wb,`voorraad_${TODAY}.xlsx`);
   };
 
   const importeerKlanten = async (e) => {
@@ -4912,12 +4968,14 @@ function InstellingenPage({onOpenWebsite,openingstijden,geslotenDagen,onSaveTijd
 
   return(
     <div style={{maxWidth:600}}>
+      <BedrijfsgegevensKaart/>
+
       {/* Website aanpassen (teksten, foto's, FAQ, blog, Google-teksten, eigen pagina's) */}
       {onOpenWebsite&&(
         <div style={{...s.card,marginBottom:16}}>
           <div style={s.sectionLabel}>Website</div>
           <div style={{fontSize:13,color:T.muted,marginBottom:12,lineHeight:1.6}}>
-            Pas teksten, foto's, veelgestelde vragen, blogartikelen, Google-teksten en eigen dienst- en infopagina's van www.dejongemotoren.nl aan. Een wijziging staat direct live.
+            Pas teksten, foto's, veelgestelde vragen, blogartikelen, Google-teksten en eigen dienst- en infopagina's van {new URL(SITE_URL).host} aan. Een wijziging staat direct live.
           </div>
           <button style={{...s.btn,padding:"11px 18px",fontSize:14}} onClick={onOpenWebsite}>Website aanpassen →</button>
         </div>
@@ -5517,8 +5575,8 @@ function WinterstallingPage({stalling:opgeslagen=[], klanten=[], onBewaar, onVer
   const [seizoen,setSeizoen]=useState(()=>WS.huidigSeizoen());
   const [filter,setFilter]=useState("alle");
   const [zoek,setZoek]=useState("");
-  const [sortering,setSorteringState]=useState(()=>{ try{ const v=localStorage.getItem("djm_stalling_sortering"); return WS.SORTERINGEN.some(x=>x.id===v)?v:"achternaam"; }catch{ return "achternaam"; } });
-  const setSortering=(v)=>{ setSorteringState(v); try{ localStorage.setItem("djm_stalling_sortering",v); }catch{} };
+  const [sortering,setSorteringState]=useState(()=>{ try{ const v=localStorage.getItem("motorapp_stalling_sortering"); return WS.SORTERINGEN.some(x=>x.id===v)?v:"achternaam"; }catch{ return "achternaam"; } });
+  const setSortering=(v)=>{ setSorteringState(v); try{ localStorage.setItem("motorapp_stalling_sortering",v); }catch{} };
   const [bewerk,setBewerk]=useState(null); // rij | {nieuw}
   const [afspraakVoor,setAfspraakVoor]=useState(null);
   const [doorzetten,setDoorzetten]=useState(false);
@@ -5722,7 +5780,7 @@ function inkoopAdvies(l){
 function bodTekst(l, model, bod){
   return `Hoi, ik heb interesse in je ${model} (${l.bouwjaar}, ${Number(l.km).toLocaleString("nl-NL")} km). `
     + `Ik bied je ${euro(bod)}. Als dat bespreekbaar is, kom ik hem graag bekijken.\n`
-    + `Groet, Jeffrey – De Jonge Motoren, Tholen`;
+    + `Groet, ${bedrijf().naam}`;
 }
 
 async function kopieerNaarKlembord(tekst){
@@ -5992,7 +6050,8 @@ function InkoopRadarPage({leads=[], status=null, populair=[], bewaarDagen=5, onU
 }
 
 export default function AdminApp(){
-  const [themeMode,setThemeMode]=useState(()=>{try{return localStorage.getItem("djm_admin_theme")||"automatisch"}catch{return"automatisch"}});
+  const logo = merk(useBedrijf()); // logo-tekst; herrendert als de bedrijfsgegevens wijzigen
+  const [themeMode,setThemeMode]=useState(()=>{try{return localStorage.getItem("motorapp_admin_theme")||"automatisch"}catch{return"automatisch"}});
   const [sysDark,setSysDark]=useState(()=>typeof window!=="undefined"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
   useEffect(()=>{
     const mq=window.matchMedia("(prefers-color-scheme: dark)");
@@ -6000,7 +6059,7 @@ export default function AdminApp(){
     mq.addEventListener("change",h);
     return()=>mq.removeEventListener("change",h);
   },[]);
-  const setTheme=(mode)=>{setThemeMode(mode);try{localStorage.setItem("djm_admin_theme",mode)}catch{}};
+  const setTheme=(mode)=>{setThemeMode(mode);try{localStorage.setItem("motorapp_admin_theme",mode)}catch{}};
   const effectiveDark=themeMode==="donker"||(themeMode==="automatisch"&&sysDark);
   Object.assign(T,effectiveDark?T_DARK:T_LIGHT);
   const isMobile=useIsMobile();
@@ -6124,7 +6183,7 @@ export default function AdminApp(){
           alleRijen(()=>sb.from("motoren").select("*").not("klant_id","is",null).order("created_at").order("id")),
           alleRijen(()=>sb.from("km_historie").select("motor_id,datum,km").order("datum").order("id")),
           alleRijen(()=>sb.from("service_beurten").select("id,motor_id,datum,omschrijving,km,klant_invoer,interval_gereset,gezien_admin,voorband_datum,achterband_datum").order("datum",{ascending:false}).order("id")),
-          sb.from("instellingen").select("gesloten_dagen,openingstijden,opmerking,diensten_tarieven,afspraak_soorten,medewerkers,afspraak_categorieen,inkoop_bewaar_dagen,max_afspraken_per_dag,verkoop_extras,onderhoudslijst").single(),
+          sb.from("instellingen").select("gesloten_dagen,openingstijden,opmerking,diensten_tarieven,afspraak_soorten,medewerkers,afspraak_categorieen,inkoop_bewaar_dagen,max_afspraken_per_dag,verkoop_extras,onderhoudslijst,bedrijf").single(),
           alleRijen(()=>sb.from("motor_verkoop_extras").select("motor_id,extras,overig").order("motor_id")), // extra's bij verkoop: alleen admin leesbaar
           alleRijen(()=>sb.from("winterstalling").select("*").order("seizoen").order("id")),
         ]);
@@ -6181,6 +6240,7 @@ export default function AdminApp(){
         }));
 
         // Instellingen
+        if(inst.data?.bedrijf) zetBedrijf(inst.data.bedrijf);
         if(inst.data?.gesloten_dagen) setGeslotenDagen(inst.data.gesloten_dagen);
         if(inst.data?.openingstijden) setOpeningstijden(inst.data.openingstijden);
         if(inst.data?.opmerking !== undefined) setOpmerking(inst.data.opmerking || "");
@@ -7380,8 +7440,8 @@ export default function AdminApp(){
         {/* Mobile header */}
         <div style={{padding:"10px 14px",borderBottom:`1px solid ${T.border}`,display:"flex",justifyContent:"space-between",alignItems:"center",flexShrink:0,background:T.surf}}>
           <div>
-            <div style={{fontFamily:"Barlow Condensed, sans-serif",fontWeight:900,fontSize:16,letterSpacing:2,color:T.text}}>DE JONGE</div>
-            <div style={{fontFamily:"Barlow Condensed, sans-serif",fontWeight:600,fontSize:10,letterSpacing:4,color:T.accent}}>MOTOREN</div>
+            <div style={{fontFamily:"Barlow Condensed, sans-serif",fontWeight:900,fontSize:16,letterSpacing:2,color:T.text}}>{logo.boven}</div>
+            {logo.onder&&<div style={{fontFamily:"Barlow Condensed, sans-serif",fontWeight:600,fontSize:10,letterSpacing:logo.onder.length>14?2:4,color:T.accent}}>{logo.onder}</div>}
           </div>
           <div style={{display:"flex",alignItems:"center",gap:8}}>
             <div style={{display:"flex",gap:1,background:T.surf2,borderRadius:5,padding:2,border:`1px solid ${T.border}`}}>
@@ -7418,8 +7478,8 @@ export default function AdminApp(){
     <div style={s.app}>
       <div style={s.sidebar}>
         <div style={s.logo}>
-          <div style={s.logoTop}>DE JONGE</div>
-          <div style={s.logoSub}>MOTOREN</div>
+          <div style={s.logoTop}>{logo.boven}</div>
+          {logo.onder&&<div style={{...s.logoSub,...(logo.onder.length>14?{fontSize:11,letterSpacing:2}:{})}}>{logo.onder}</div>}
         </div>
         <nav style={{padding:"10px 0",flex:1}}>
           {nav.map(n=>(
@@ -7431,7 +7491,7 @@ export default function AdminApp(){
           ))}
         </nav>
         <div style={{padding:"14px 20px",borderTop:`1px solid ${T.border}`,fontSize:11,color:T.muted,lineHeight:1.6}}>
-          Admin<br/>De Jonge Motoren
+          Admin<br/>{bedrijf().naam}
         </div>
       </div>
       <div style={s.main}>

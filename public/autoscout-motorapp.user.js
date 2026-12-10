@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         De Jonge Motoren — AutoScout invuller
-// @namespace    https://dejongemotoren.nl/
+// @name         Motorapp — AutoScout invuller
+// @namespace    https://motorapp.pages.dev/
 // @version      1.0.0
-// @description  Vult het AutoScout24-advertentieformulier voor met de motorgegevens uit de DJM-app. Jij controleert en publiceert.
+// @description  Vult het AutoScout24-advertentieformulier voor met de motorgegevens uit de Motorapp. Jij controleert en publiceert.
 // @match        https://myarea.autoscout24.nl/*
 // @match        https://www.autoscout24.nl/*
 // @grant        GM_setValue
@@ -13,8 +13,8 @@
 /*
   Werking
   -------
-  1. In de DJM-app druk je bij een motor op "Autoscout24.nl ↗". Die knop opent
-     AutoScout met de gegevens meegegeven in de URL (#djm=...).
+  1. In de app druk je bij een motor op "Autoscout24.nl ↗". Die knop opent
+     AutoScout met de gegevens meegegeven in de URL (#motorapp=...).
   2. Dit script leest die gegevens één keer uit de URL en onthoudt ze (ook als
      AutoScout je naar een ander (sub)domein stuurt tijdens de wizard).
   3. Er verschijnt rechtsonder een paneel met alle gegevens: per veld een
@@ -35,7 +35,7 @@
 
   // ── Gegevens ophalen: eerst uit de URL-hash, anders uit de opslag ──────────
   const leesHash = () => {
-    const m = (location.hash || "").match(/djm=([^&]+)/);
+    const m = (location.hash || "").match(/motorapp=([^&]+)/);
     if (!m) return null;
     try {
       const json = decodeURIComponent(escape(atob(decodeURIComponent(m[1]))));
@@ -45,14 +45,14 @@
 
   const uitHash = leesHash();
   if (uitHash) {
-    GM_setValue("djm_motor", JSON.stringify(uitHash));
-    GM_setValue("djm_ts", Date.now());
+    GM_setValue("motorapp_motor", JSON.stringify(uitHash));
+    GM_setValue("motorapp_ts", Date.now());
     // Hash opschonen zodat hij niet in de weg zit / meegedeeld wordt
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
   }
 
   const opgeslagen = (() => {
-    try { return JSON.parse(GM_getValue("djm_motor", "null")); } catch (e) { return null; }
+    try { return JSON.parse(GM_getValue("motorapp_motor", "null")); } catch (e) { return null; }
   })();
   const data = uitHash || opgeslagen;
   if (!data) return; // niets klaargezet → geen paneel
@@ -143,14 +143,14 @@
   };
 
   const bouwPaneel = () => {
-    if (document.getElementById("djm-paneel")) return;
+    if (document.getElementById("motorapp-paneel")) return;
     const paneel = el("div", {
-      id: "djm-paneel",
+      id: "motorapp-paneel",
       style: "position:fixed;right:16px;bottom:16px;width:320px;max-height:80vh;overflow:auto;background:#fff;border:1px solid #ccc;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:2147483647;font-family:system-ui,sans-serif;padding:14px",
     });
 
     paneel.appendChild(el("div", { style: "display:flex;justify-content:space-between;align-items:center;margin-bottom:8px" },
-      el("div", { style: "font-weight:700;font-size:14px;color:#f50c30" }, "DJM → AutoScout"),
+      el("div", { style: "font-weight:700;font-size:14px;color:#f50c30" }, "Motorapp → AutoScout"),
       el("button", { style: "border:none;background:none;font-size:18px;cursor:pointer;color:#888;line-height:1", onclick: () => paneel.remove() }, "×")
     ));
 
@@ -183,5 +183,5 @@
 
   // Het formulier is een SPA — paneel plaatsen en bij navigatie herstellen.
   bouwPaneel();
-  setInterval(() => { if (!document.getElementById("djm-paneel")) bouwPaneel(); }, 1500);
+  setInterval(() => { if (!document.getElementById("motorapp-paneel")) bouwPaneel(); }, 1500);
 })();

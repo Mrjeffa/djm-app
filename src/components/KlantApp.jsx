@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { adresRegel, bedrijf, e164, mailLink, merk, slugNaam, telLink, useBedrijf, whatsappLink } from "../lib/bedrijf.js";
 import { supabase, uitloggen } from "../lib/supabase.js";
 import { JuridischModal, CookieBanner } from "./Juridisch.jsx";
 import { naarBedrag } from "../lib/getal.js";
@@ -50,27 +51,30 @@ const agendaDateStr = (datum, tijd, duur) => {
 
 const addToGoogleCalendar = (a) => {
   const { start, end } = agendaDateStr(a.datum, a.tijd, a.duur);
-  const titel = encodeURIComponent(`Afspraak De Jonge Motoren${a.soort ? ` — ${a.soort}` : ""}`);
-  window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${titel}&dates=${start}/${end}&location=De%20Jonge%20Motoren`, "_blank", "noopener");
+  const b = bedrijf();
+  const titel = encodeURIComponent(`Afspraak ${b.naam}${a.soort ? ` — ${a.soort}` : ""}`);
+  const plek = encodeURIComponent([b.naam, adresRegel(b)].filter(Boolean).join(", "));
+  window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${titel}&dates=${start}/${end}&location=${plek}`, "_blank", "noopener");
 };
 
 const downloadICS = (a) => {
   const { start, end } = agendaDateStr(a.datum, a.tijd, a.duur);
-  const titel = `Afspraak De Jonge Motoren${a.soort ? ` — ${a.soort}` : ""}`;
+  const b = bedrijf();
+  const titel = `Afspraak ${b.naam}${a.soort ? ` — ${a.soort}` : ""}`;
   const ics = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//De Jonge Motoren//NL",
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Motorapp//NL",
     "BEGIN:VEVENT",
     `DTSTART:${start}`, `DTEND:${end}`,
     `SUMMARY:${titel}`,
-    "LOCATION:De Jonge Motoren",
-    `UID:djm-${a.id}@dejongmotoren.nl`,
+    `LOCATION:${[b.naam, adresRegel(b)].filter(Boolean).join("\\, ")}`,
+    `UID:afspraak-${a.id}@motorapp`,
     "END:VEVENT", "END:VCALENDAR",
   ].join("\r\n");
   const blob = new Blob([ics], { type: "text/calendar" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `afspraak_${a.datum || "djm"}.ics`;
+  link.download = `afspraak_${a.datum || "motor"}.ics`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -724,6 +728,8 @@ const WIN_OPTIES = [
 ];
 
 function Contact({ openingstijden, geslotenDagen, bezetteDagen = [], opmerking, klant = {}, motoren = [], dienstenTarieven = {}, onVerzendAanvraag }) {
+  const zaak = useBedrijf();
+  const zaakLogo = merk(zaak);
   const [view, setView] = useState(null);
   const [f, setF] = useState({});
   const [winOpts, setWinOpts] = useState([]);
@@ -1079,19 +1085,21 @@ function Contact({ openingstijden, geslotenDagen, bezetteDagen = [], opmerking, 
         </div>
       ) : null}
       <div style={{ ...css.card, background: `linear-gradient(135deg, ${T.surf} 60%, ${T.accent}10)`, border: `1px solid ${T.accent}30`, marginBottom: 20 }}>
-        <div style={{ fontFamily: "Barlow Condensed, sans-serif", fontWeight: 900, fontSize: 20, letterSpacing: 1 }}>DE JONGE</div>
-        <div style={{ fontFamily: "Barlow Condensed, sans-serif", fontWeight: 600, fontSize: 12, letterSpacing: 3, color: T.accent, marginTop: 2 }}>MOTOREN</div>
-        <a href="https://www.google.com/maps/dir/?api=1&destination=Stevinweg+14,+Tholen"
-          target="_blank" rel="noopener noreferrer"
-          style={{ fontSize: 13, color: T.accent, marginTop: 10, lineHeight: 1.8, display: "block", textDecoration: "none" }}>
-          📍 Stevinweg 14, Tholen →
-        </a>
+        <div style={{ fontFamily: "Barlow Condensed, sans-serif", fontWeight: 900, fontSize: 20, letterSpacing: 1 }}>{zaakLogo.boven}</div>
+        {zaakLogo.onder && <div style={{ fontFamily: "Barlow Condensed, sans-serif", fontWeight: 600, fontSize: 12, letterSpacing: 3, color: T.accent, marginTop: 2 }}>{zaakLogo.onder}</div>}
+        {adresRegel(zaak) && (
+          <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(adresRegel(zaak))}`}
+            target="_blank" rel="noopener noreferrer"
+            style={{ fontSize: 13, color: T.accent, marginTop: 10, lineHeight: 1.8, display: "block", textDecoration: "none" }}>
+            📍 {adresRegel(zaak)} →
+          </a>
+        )}
       </div>
       {[
-        { icon: "📞", label: "Bellen", sub: "0166-606090", href: "tel:+31166606090", color: T.accent },
-        { icon: "💬", label: "WhatsApp", sub: "06-21908697", href: "https://wa.me/31621908697", color: "#25D366" },
-        { icon: "✉", label: "E-mail", sub: "info@dejongemotoren.nl", href: "mailto:info@dejongemotoren.nl", color: T.muted },
-      ].map((c, i) => (
+        zaak.telefoon && { icon: "📞", label: "Bellen", sub: zaak.telefoon, href: telLink(zaak), color: T.accent },
+        whatsappLink(zaak) && { icon: "💬", label: "WhatsApp", sub: !zaak.whatsapp || e164(zaak.whatsapp) === e164(zaak.telefoon) ? zaak.telefoon : zaak.whatsapp, href: whatsappLink(zaak), color: "#25D366" },
+        zaak.email && { icon: "✉", label: "E-mail", sub: zaak.email, href: mailLink(zaak), color: T.muted },
+      ].filter(Boolean).map((c, i) => (
         <a key={i} href={c.href}
           style={{ display: "flex", alignItems: "center", gap: 14, padding: "16px", background: T.surf, border: `1px solid ${T.border}`, borderRadius: 10, marginBottom: 10, textDecoration: "none", color: T.text }}>
           <div style={{ width: 44, height: 44, borderRadius: "50%", background: `${c.color}20`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, flexShrink: 0 }}>{c.icon}</div>
@@ -1267,7 +1275,7 @@ function Instellingen({ klant, motoren, hoofdMotorId, onKiesHoofd, onUpdateKlant
           <div style={{ flex: 1 }}>
             <label style={lbl}>Woonplaats</label>
             <input style={css.input} type="text" autoComplete="address-level2" value={profiel.woonplaats}
-              onChange={e => setProfiel(p => ({...p, woonplaats: e.target.value}))} placeholder="Tholen" />
+              onChange={e => setProfiel(p => ({...p, woonplaats: e.target.value}))} placeholder="Woonplaats" />
           </div>
         </div>
         {profielFout && <div style={{ fontSize: 12, color: T.red, marginBottom: 10 }}>{profielFout}</div>}
@@ -1353,7 +1361,7 @@ function Instellingen({ klant, motoren, hoofdMotorId, onKiesHoofd, onUpdateKlant
             {verwijderBevestigId === m.id && (
               <div style={{ background: `${T.red}12`, border: `1px solid ${T.red}35`, borderRadius: 6, padding: "10px 12px", margin: "6px 0 8px" }}>
                 <div style={{ fontSize: 13, color: T.red, marginBottom: 4, fontWeight: 600 }}>{m.merk} {m.model} verwijderen?</div>
-                <div style={{ fontSize: 12, color: T.muted, marginBottom: 8, lineHeight: 1.5 }}>Onderhoud dat bij De Jonge Motoren is gedaan, bewaren wij in onze administratie.</div>
+                <div style={{ fontSize: 12, color: T.muted, marginBottom: 8, lineHeight: 1.5 }}>Onderhoud dat bij {bedrijf().naam} is gedaan, bewaren wij in onze administratie.</div>
                 {verwijderFout && <div style={{ fontSize: 12, color: T.red, marginBottom: 8 }}>{verwijderFout}</div>}
                 <div style={{ display: "flex", gap: 8 }}>
                   <button onClick={() => verwijderMotor(m.id)} disabled={verwijderBezig}
@@ -1493,7 +1501,7 @@ function Instellingen({ klant, motoren, hoofdMotorId, onKiesHoofd, onUpdateKlant
               worden gemaakt. Tip: download eerst je gegevens hierboven.
             </div>
             <div style={{ fontSize:11, color:T.muted, lineHeight:1.6, marginBottom:12 }}>
-              De werkplaatsadministratie (servicehistorie) bewaart De Jonge Motoren conform de wettelijke
+              De werkplaatsadministratie (servicehistorie) bewaart {bedrijf().naam} conform de wettelijke
               bewaarplicht — zie het privacybeleid. Wil je ook die gegevens laten verwijderen? Neem dan
               contact met ons op.
             </div>
@@ -2057,7 +2065,8 @@ function VoorraadTab({ voorraad, producten = [], klant, geslotenDagen = [], beze
 
 // ── App ────────────────────────────────────────────────────────────────────
 export default function KlantApp({ userId }) {
-  const [themeMode, setThemeMode] = useState(() => { try { return localStorage.getItem("djm_klant_theme") || "automatisch" } catch { return "automatisch" } });
+  useBedrijf(); // herrender als de bedrijfsgegevens geladen of gewijzigd zijn
+  const [themeMode, setThemeMode] = useState(() => { try { return localStorage.getItem("motorapp_klant_theme") || "automatisch" } catch { return "automatisch" } });
   const [sysDark, setSysDark] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   useEffect(() => {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -2065,14 +2074,14 @@ export default function KlantApp({ userId }) {
     mq.addEventListener("change", h);
     return () => mq.removeEventListener("change", h);
   }, []);
-  const setTheme = (mode) => { setThemeMode(mode); try { localStorage.setItem("djm_klant_theme", mode) } catch {} };
+  const setTheme = (mode) => { setThemeMode(mode); try { localStorage.setItem("motorapp_klant_theme", mode) } catch {} };
   const effectiveDark = themeMode === "donker" || (themeMode === "automatisch" && sysDark);
   Object.assign(T, effectiveDark ? T_DARK : T_LIGHT);
   const [tab, setTab] = useState("motor");
   const [klant, setKlant] = useState(null);
   const [motoren, setMotoren] = useState([]);
-  const [selMotorId, setSelMotorId] = useState(() => leesOpslag("sessionStorage", "djm_sel_motor"));
-  const [hoofdMotorId, setHoofdMotorId] = useState(() => leesOpslag("localStorage", "djm_hoofd_motor"));
+  const [selMotorId, setSelMotorId] = useState(() => leesOpslag("sessionStorage", "motorapp_sel_motor"));
+  const [hoofdMotorId, setHoofdMotorId] = useState(() => leesOpslag("localStorage", "motorapp_hoofd_motor"));
   const [bezetteDagen, setBezetteDagen] = useState([]);
   const [geslotenDagen, setGeslotenDagen] = useState([]);
   const [openingstijden, setOpeningstijden] = useState(null);
@@ -2088,8 +2097,8 @@ export default function KlantApp({ userId }) {
 
   const [autoOpenMotorForm, setAutoOpenMotorForm] = useState(false);
 
-  const kiesMotor = (id) => { schrijfOpslag("sessionStorage", "djm_sel_motor", id || ""); setSelMotorId(id); };
-  const kiesHoofdMotor = (id) => { schrijfOpslag("localStorage", "djm_hoofd_motor", id || ""); setHoofdMotorId(id); kiesMotor(id); };
+  const kiesMotor = (id) => { schrijfOpslag("sessionStorage", "motorapp_sel_motor", id || ""); setSelMotorId(id); };
+  const kiesHoofdMotor = (id) => { schrijfOpslag("localStorage", "motorapp_hoofd_motor", id || ""); setHoofdMotorId(id); kiesMotor(id); };
 
   const naarMotorToevoegen = () => { setAutoOpenMotorForm(true); setTab("instellingen"); };
 
@@ -2161,8 +2170,8 @@ export default function KlantApp({ userId }) {
         for (const k of kmData || []) { if (!kmPerMotor.has(k.motor_id)) kmPerMotor.set(k.motor_id, []); kmPerMotor.get(k.motor_id).push({ datum: k.datum, km: k.km }); }
         for (const sv of svcData || []) { if (!svcPerMotor.has(sv.motor_id)) svcPerMotor.set(sv.motor_id, []); svcPerMotor.get(sv.motor_id).push(sv); }
         setMotoren((motorenData||[]).map(m => ({ ...m, kmHistory: kmPerMotor.get(m.id) || [], service: svcPerMotor.get(m.id) || [] })));
-        const storedSel = leesOpslag("sessionStorage", "djm_sel_motor");
-        const storedHoofd = leesOpslag("localStorage", "djm_hoofd_motor");
+        const storedSel = leesOpslag("sessionStorage", "motorapp_sel_motor");
+        const storedHoofd = leesOpslag("localStorage", "motorapp_hoofd_motor");
         setSelMotorId(motorIds.includes(storedSel) ? storedSel : motorIds.includes(storedHoofd) ? storedHoofd : motorIds[0]);
       } catch(e) {
         console.error(e);
@@ -2304,7 +2313,7 @@ export default function KlantApp({ userId }) {
     return null;
   };
 
-  // Zonder historie bij De Jonge Motoren: echt verwijderen. Met historie (onderhoud
+  // Zonder historie bij de zaak: echt verwijderen. Met historie (onderhoud
   // door de garage, een klus of afspraak, of hier gekocht) staat de database dat niet
   // toe; dan verbergen we de motor alleen, zodat dat onderhoud bewaard blijft.
   const verwijderMotor = async (motorId) => {
@@ -2317,7 +2326,7 @@ export default function KlantApp({ userId }) {
     }
     const rest = motoren.filter(m => m.id !== motorId);
     setMotoren(rest);
-    if (hoofdMotorId === motorId) { schrijfOpslag("localStorage", "djm_hoofd_motor", ""); setHoofdMotorId(null); }
+    if (hoofdMotorId === motorId) { schrijfOpslag("localStorage", "motorapp_hoofd_motor", ""); setHoofdMotorId(null); }
     if (selMotorId === motorId) kiesMotor(rest[0]?.id || null);
     return null;
   };
@@ -2440,7 +2449,7 @@ export default function KlantApp({ userId }) {
   const downloadGegevens = async () => {
     const { data: { user } } = await supabase.auth.getUser();
     const exportData = {
-      omschrijving: "Export van jouw persoonsgegevens bij De Jonge Motoren",
+      omschrijving: `Export van jouw persoonsgegevens bij ${bedrijf().naam}`,
       export_datum: new Date().toISOString(),
       account: { email: user?.email || klant.email, account_aangemaakt: user?.created_at || null },
       profiel: {
@@ -2462,7 +2471,7 @@ export default function KlantApp({ userId }) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `mijn_gegevens_dejongemotoren_${TODAY}.json`;
+    link.download = `mijn_gegevens_${slugNaam()}_${TODAY}.json`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -2473,7 +2482,7 @@ export default function KlantApp({ userId }) {
   const verwijderAccount = async () => {
     const { error } = await supabase.rpc("verwijder_eigen_account");
     if (error) return "Verwijderen mislukt — probeer het later opnieuw of neem contact op.";
-    try { localStorage.removeItem("djm_hoofd_motor"); sessionStorage.removeItem("djm_sel_motor"); } catch { /* leeg */ }
+    try { localStorage.removeItem("motorapp_hoofd_motor"); sessionStorage.removeItem("motorapp_sel_motor"); } catch { /* leeg */ }
     try { await supabase.auth.signOut(); } catch { /* user bestaat niet meer — lokaal opruimen volstaat */ }
     window.location.reload();
     return null;
@@ -2505,7 +2514,7 @@ export default function KlantApp({ userId }) {
   if (laadFout) return (
     <div style={{ display:"flex", alignItems:"center", justifyContent:"center", height:"100dvh", background:T.bg, fontFamily:"Barlow, sans-serif", padding:24, textAlign:"center" }}>
       <div>
-        <div style={{ fontFamily:"Barlow Condensed, sans-serif", fontWeight:900, fontSize:22, letterSpacing:2, color:T.text }}>DE JONGE MOTOREN</div>
+        <div style={{ fontFamily:"Barlow Condensed, sans-serif", fontWeight:900, fontSize:22, letterSpacing:2, color:T.text }}>{bedrijf().naam.toUpperCase()}</div>
         <div style={{ fontSize:36, margin:"20px 0 12px" }}>📶</div>
         <div style={{ fontSize:16, fontWeight:600, color:T.text, marginBottom:10 }}>Laden mislukt</div>
         <div style={{ fontSize:13, color:T.muted, lineHeight:1.8, maxWidth:280, margin:"0 auto" }}>
@@ -2522,11 +2531,11 @@ export default function KlantApp({ userId }) {
   if (!klant) return (
     <div style={{ display:"flex", alignItems:"center", justifyContent:"center", height:"100dvh", background:T.bg, fontFamily:"Barlow, sans-serif", padding:24, textAlign:"center" }}>
       <div>
-        <div style={{ fontFamily:"Barlow Condensed, sans-serif", fontWeight:900, fontSize:22, letterSpacing:2, color:T.text }}>DE JONGE MOTOREN</div>
+        <div style={{ fontFamily:"Barlow Condensed, sans-serif", fontWeight:900, fontSize:22, letterSpacing:2, color:T.text }}>{bedrijf().naam.toUpperCase()}</div>
         <div style={{ fontSize:36, margin:"20px 0 12px" }}>⏳</div>
         <div style={{ fontSize:16, fontWeight:600, color:T.text, marginBottom:10 }}>Wacht op goedkeuring</div>
         <div style={{ fontSize:13, color:T.muted, lineHeight:1.8, maxWidth:280, margin:"0 auto" }}>
-          Je e-mailadres staat nog niet in ons systeem. De Jonge Motoren voegt je zo snel mogelijk toe.
+          Je e-mailadres staat nog niet in ons systeem. {bedrijf().naam} voegt je zo snel mogelijk toe.
         </div>
         <button onClick={uitloggen}
           style={{ marginTop:24, padding:"10px 20px", background:"transparent", border:`1px solid ${T.border}`, color:T.muted, borderRadius:8, fontSize:13, cursor:"pointer", fontFamily:"Barlow, sans-serif" }}>
@@ -2539,11 +2548,11 @@ export default function KlantApp({ userId }) {
   if (klant.status === 'in_afwachting') return (
     <div style={{ display:"flex", alignItems:"center", justifyContent:"center", height:"100dvh", background:T.bg, fontFamily:"Barlow, sans-serif", padding:24, textAlign:"center" }}>
       <div>
-        <div style={{ fontFamily:"Barlow Condensed, sans-serif", fontWeight:900, fontSize:22, letterSpacing:2, color:T.text }}>DE JONGE MOTOREN</div>
+        <div style={{ fontFamily:"Barlow Condensed, sans-serif", fontWeight:900, fontSize:22, letterSpacing:2, color:T.text }}>{bedrijf().naam.toUpperCase()}</div>
         <div style={{ fontSize:36, margin:"20px 0 12px" }}>⏳</div>
         <div style={{ fontSize:16, fontWeight:600, color:T.text, marginBottom:10 }}>Account wordt beoordeeld</div>
         <div style={{ fontSize:13, color:T.muted, lineHeight:1.8, maxWidth:280, margin:"0 auto" }}>
-          Je aanmelding is ontvangen. De Jonge Motoren geeft je zo snel mogelijk toegang.
+          Je aanmelding is ontvangen. {bedrijf().naam} geeft je zo snel mogelijk toegang.
         </div>
         <button onClick={uitloggen}
           style={{ marginTop:24, padding:"10px 20px", background:"transparent", border:`1px solid ${T.border}`, color:T.muted, borderRadius:8, fontSize:13, cursor:"pointer", fontFamily:"Barlow, sans-serif" }}>
@@ -2556,12 +2565,12 @@ export default function KlantApp({ userId }) {
   if (klant.status === 'afgewezen') return (
     <div style={{ display:"flex", alignItems:"center", justifyContent:"center", height:"100dvh", background:T.bg, fontFamily:"Barlow, sans-serif", padding:24, textAlign:"center" }}>
       <div>
-        <div style={{ fontFamily:"Barlow Condensed, sans-serif", fontWeight:900, fontSize:22, letterSpacing:2, color:T.text }}>DE JONGE MOTOREN</div>
+        <div style={{ fontFamily:"Barlow Condensed, sans-serif", fontWeight:900, fontSize:22, letterSpacing:2, color:T.text }}>{bedrijf().naam.toUpperCase()}</div>
         <div style={{ fontSize:36, margin:"20px 0 12px" }}>❌</div>
         <div style={{ fontSize:13, color:T.muted, lineHeight:1.8, maxWidth:280, margin:"0 auto" }}>
           Je aanmelding is niet goedgekeurd. Neem contact op als je denkt dat dit een fout is.
         </div>
-        <a href="https://wa.me/31621908697" style={{ display:"inline-block", marginTop:20, padding:"11px 20px", background:T.accent, color:"#fff", borderRadius:8, textDecoration:"none", fontSize:14, fontWeight:600 }}>
+        <a href={whatsappLink() || telLink()} style={{ display:"inline-block", marginTop:20, padding:"11px 20px", background:T.accent, color:"#fff", borderRadius:8, textDecoration:"none", fontSize:14, fontWeight:600 }}>
           Stuur een bericht →
         </a>
       </div>
@@ -2574,13 +2583,13 @@ export default function KlantApp({ userId }) {
   if (klant.status !== 'goedgekeurd') return (
     <div style={{ display:"flex", alignItems:"center", justifyContent:"center", height:"100dvh", background:T.bg, fontFamily:"Barlow, sans-serif", padding:24, textAlign:"center" }}>
       <div>
-        <div style={{ fontFamily:"Barlow Condensed, sans-serif", fontWeight:900, fontSize:22, letterSpacing:2, color:T.text }}>DE JONGE MOTOREN</div>
+        <div style={{ fontFamily:"Barlow Condensed, sans-serif", fontWeight:900, fontSize:22, letterSpacing:2, color:T.text }}>{bedrijf().naam.toUpperCase()}</div>
         <div style={{ fontSize:36, margin:"20px 0 12px" }}>🔒</div>
         <div style={{ fontSize:16, fontWeight:600, color:T.text, marginBottom:10 }}>Account niet actief</div>
         <div style={{ fontSize:13, color:T.muted, lineHeight:1.8, maxWidth:280, margin:"0 auto" }}>
           Je account heeft op dit moment geen toegang tot Mijn Garage. Neem contact met ons op als je het weer wilt gebruiken.
         </div>
-        <a href="https://wa.me/31621908697" style={{ display:"inline-block", marginTop:20, padding:"11px 20px", background:T.accent, color:"#fff", borderRadius:8, textDecoration:"none", fontSize:14, fontWeight:600 }}>
+        <a href={whatsappLink() || telLink()} style={{ display:"inline-block", marginTop:20, padding:"11px 20px", background:T.accent, color:"#fff", borderRadius:8, textDecoration:"none", fontSize:14, fontWeight:600 }}>
           Stuur een bericht →
         </a>
         <div>
@@ -2601,8 +2610,8 @@ export default function KlantApp({ userId }) {
         <div style={{ width:220, background:T.surf, borderRight:`1px solid ${T.border}`, display:"flex", flexDirection:"column", flexShrink:0 }}>
           {/* Logo */}
           <div style={{ padding:"24px 20px 20px", borderBottom:`1px solid ${T.border}` }}>
-            <div style={{ fontFamily:"Barlow Condensed, sans-serif", fontWeight:900, fontSize:20, letterSpacing:2, color:T.text, lineHeight:1 }}>DE JONGE</div>
-            <div style={{ fontFamily:"Barlow Condensed, sans-serif", fontWeight:600, fontSize:11, letterSpacing:5, color:T.accent, marginTop:3 }}>MOTOREN</div>
+            <div style={{ fontFamily:"Barlow Condensed, sans-serif", fontWeight:900, fontSize:20, letterSpacing:2, color:T.text, lineHeight:1 }}>{merk().boven}</div>
+            {merk().onder && <div style={{ fontFamily:"Barlow Condensed, sans-serif", fontWeight:600, fontSize:11, letterSpacing:merk().onder.length > 14 ? 2 : 5, color:T.accent, marginTop:3 }}>{merk().onder}</div>}
             <div style={{ fontSize:11, color:T.muted, marginTop:8, fontWeight:500 }}>Mijn Garage</div>
           </div>
           {/* Klant info */}
@@ -2686,7 +2695,7 @@ export default function KlantApp({ userId }) {
     <div style={css.app}>
       <div style={css.topBar}>
         <div style={css.logoWrap}>
-          <div style={css.logoTop}>DE JONGE MOTOREN</div>
+          <div style={css.logoTop}>{merk().boven}</div>
           <div style={css.logoSub}>MIJN GARAGE</div>
         </div>
         <div style={{ display:"flex", alignItems:"center", gap:8 }}>

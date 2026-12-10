@@ -57,7 +57,7 @@ CREATE OR REPLACE TRIGGER afspraken_interne_opmerking_apart BEFORE INSERT OR UPD
 -- ── 2. Motor verwijderen door een klant: garage-onderhoud blijft bewaard ─────────
 -- Voorheen wiste "motor verwijderen" via ON DELETE CASCADE ook de onderhoudsbeurten
 -- en klussen van de garage. Nu:
---  - heeft de motor historie bij De Jonge Motoren (onderhoud door de garage, een klus,
+--  - heeft de motor historie bij de zaak (onderhoud door de garage, een klus,
 --    een afspraak, of hier gekocht) → de database weigert het verwijderen; de app
 --    verbergt de motor dan alleen voor de klant (klant_verwijderd_op);
 --  - anders (alleen eigen invoer van de klant) → echt verwijderen mag.
