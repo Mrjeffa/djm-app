@@ -62,12 +62,12 @@ const downloadICS = (a) => {
   const b = bedrijf();
   const titel = `Afspraak ${b.naam}${a.soort ? ` — ${a.soort}` : ""}`;
   const ics = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Motorapp//NL",
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//GarageCockpit//NL",
     "BEGIN:VEVENT",
     `DTSTART:${start}`, `DTEND:${end}`,
     `SUMMARY:${titel}`,
     `LOCATION:${[b.naam, adresRegel(b)].filter(Boolean).join("\\, ")}`,
-    `UID:afspraak-${a.id}@motorapp`,
+    `UID:afspraak-${a.id}@garagecockpit.nl`,
     "END:VEVENT", "END:VCALENDAR",
   ].join("\r\n");
   const blob = new Blob([ics], { type: "text/calendar" });
@@ -2066,7 +2066,7 @@ function VoorraadTab({ voorraad, producten = [], klant, geslotenDagen = [], beze
 // ── App ────────────────────────────────────────────────────────────────────
 export default function KlantApp({ userId }) {
   useBedrijf(); // herrender als de bedrijfsgegevens geladen of gewijzigd zijn
-  const [themeMode, setThemeMode] = useState(() => { try { return localStorage.getItem("motorapp_klant_theme") || "automatisch" } catch { return "automatisch" } });
+  const [themeMode, setThemeMode] = useState(() => { try { return localStorage.getItem("garagecockpit_klant_theme") || "automatisch" } catch { return "automatisch" } });
   const [sysDark, setSysDark] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   useEffect(() => {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -2074,14 +2074,14 @@ export default function KlantApp({ userId }) {
     mq.addEventListener("change", h);
     return () => mq.removeEventListener("change", h);
   }, []);
-  const setTheme = (mode) => { setThemeMode(mode); try { localStorage.setItem("motorapp_klant_theme", mode) } catch {} };
+  const setTheme = (mode) => { setThemeMode(mode); try { localStorage.setItem("garagecockpit_klant_theme", mode) } catch {} };
   const effectiveDark = themeMode === "donker" || (themeMode === "automatisch" && sysDark);
   Object.assign(T, effectiveDark ? T_DARK : T_LIGHT);
   const [tab, setTab] = useState("motor");
   const [klant, setKlant] = useState(null);
   const [motoren, setMotoren] = useState([]);
-  const [selMotorId, setSelMotorId] = useState(() => leesOpslag("sessionStorage", "motorapp_sel_motor"));
-  const [hoofdMotorId, setHoofdMotorId] = useState(() => leesOpslag("localStorage", "motorapp_hoofd_motor"));
+  const [selMotorId, setSelMotorId] = useState(() => leesOpslag("sessionStorage", "garagecockpit_sel_motor"));
+  const [hoofdMotorId, setHoofdMotorId] = useState(() => leesOpslag("localStorage", "garagecockpit_hoofd_motor"));
   const [bezetteDagen, setBezetteDagen] = useState([]);
   const [geslotenDagen, setGeslotenDagen] = useState([]);
   const [openingstijden, setOpeningstijden] = useState(null);
@@ -2097,8 +2097,8 @@ export default function KlantApp({ userId }) {
 
   const [autoOpenMotorForm, setAutoOpenMotorForm] = useState(false);
 
-  const kiesMotor = (id) => { schrijfOpslag("sessionStorage", "motorapp_sel_motor", id || ""); setSelMotorId(id); };
-  const kiesHoofdMotor = (id) => { schrijfOpslag("localStorage", "motorapp_hoofd_motor", id || ""); setHoofdMotorId(id); kiesMotor(id); };
+  const kiesMotor = (id) => { schrijfOpslag("sessionStorage", "garagecockpit_sel_motor", id || ""); setSelMotorId(id); };
+  const kiesHoofdMotor = (id) => { schrijfOpslag("localStorage", "garagecockpit_hoofd_motor", id || ""); setHoofdMotorId(id); kiesMotor(id); };
 
   const naarMotorToevoegen = () => { setAutoOpenMotorForm(true); setTab("instellingen"); };
 
@@ -2170,8 +2170,8 @@ export default function KlantApp({ userId }) {
         for (const k of kmData || []) { if (!kmPerMotor.has(k.motor_id)) kmPerMotor.set(k.motor_id, []); kmPerMotor.get(k.motor_id).push({ datum: k.datum, km: k.km }); }
         for (const sv of svcData || []) { if (!svcPerMotor.has(sv.motor_id)) svcPerMotor.set(sv.motor_id, []); svcPerMotor.get(sv.motor_id).push(sv); }
         setMotoren((motorenData||[]).map(m => ({ ...m, kmHistory: kmPerMotor.get(m.id) || [], service: svcPerMotor.get(m.id) || [] })));
-        const storedSel = leesOpslag("sessionStorage", "motorapp_sel_motor");
-        const storedHoofd = leesOpslag("localStorage", "motorapp_hoofd_motor");
+        const storedSel = leesOpslag("sessionStorage", "garagecockpit_sel_motor");
+        const storedHoofd = leesOpslag("localStorage", "garagecockpit_hoofd_motor");
         setSelMotorId(motorIds.includes(storedSel) ? storedSel : motorIds.includes(storedHoofd) ? storedHoofd : motorIds[0]);
       } catch(e) {
         console.error(e);
@@ -2326,7 +2326,7 @@ export default function KlantApp({ userId }) {
     }
     const rest = motoren.filter(m => m.id !== motorId);
     setMotoren(rest);
-    if (hoofdMotorId === motorId) { schrijfOpslag("localStorage", "motorapp_hoofd_motor", ""); setHoofdMotorId(null); }
+    if (hoofdMotorId === motorId) { schrijfOpslag("localStorage", "garagecockpit_hoofd_motor", ""); setHoofdMotorId(null); }
     if (selMotorId === motorId) kiesMotor(rest[0]?.id || null);
     return null;
   };
@@ -2482,7 +2482,7 @@ export default function KlantApp({ userId }) {
   const verwijderAccount = async () => {
     const { error } = await supabase.rpc("verwijder_eigen_account");
     if (error) return "Verwijderen mislukt — probeer het later opnieuw of neem contact op.";
-    try { localStorage.removeItem("motorapp_hoofd_motor"); sessionStorage.removeItem("motorapp_sel_motor"); } catch { /* leeg */ }
+    try { localStorage.removeItem("garagecockpit_hoofd_motor"); sessionStorage.removeItem("garagecockpit_sel_motor"); } catch { /* leeg */ }
     try { await supabase.auth.signOut(); } catch { /* user bestaat niet meer — lokaal opruimen volstaat */ }
     window.location.reload();
     return null;

@@ -1,11 +1,11 @@
-# Motorapp
+# GarageCockpit
 
-App voor motorzaken: beheer (klanten, motoren, agenda, werkplaats met onderhoudslijst en factuur,
+App voor garages en motorzaken: beheer (klanten, motoren, agenda, werkplaats met onderhoudslijst en factuur,
 voorraad, winterstalling, inkoop-radar, website-beheer) en een klantportaal ("Mijn Garage").
 React/Vite-app (PWA) met Supabase als database/login, gehost op **Cloudflare Pages**
-(project `motorapp`, adres `https://motorapp.pages.dev`).
+(project `motorapp`, adres `https://app.garagecockpit.nl`).
 
-## Per motorzaak instellen
+## Per zaak instellen
 - **Bedrijfsgegevens** (naam, adres, telefoon, WhatsApp, e-mail, KvK, btw): Admin → Instellingen →
   Bedrijfsgegevens (`instellingen.bedrijf`). Ze staan in het logo, het klantportaal,
   agenda-uitnodigingen en het privacybeleid.

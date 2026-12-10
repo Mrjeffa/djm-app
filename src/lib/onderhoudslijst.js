@@ -150,7 +150,7 @@ export function samenvatting(l) {
 }
 
 // Reservekopie op dit apparaat zolang opslaan niet gelukt is (geen netwerk in de werkplaats)
-const sleutel = (afspraakId) => `motorapp-onderhoudslijst-${afspraakId}`;
+const sleutel = (afspraakId) => `garagecockpit-onderhoudslijst-${afspraakId}`;
 export function leesReservekopie(afspraakId) {
   try { const r = JSON.parse(localStorage.getItem(sleutel(afspraakId)) || "null"); return r && r.lijst ? r : null; } catch { return null; }
 }

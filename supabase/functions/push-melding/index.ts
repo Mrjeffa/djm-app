@@ -27,7 +27,7 @@ const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
 const MAX_PER_UUR = 30; // rem tegen een stortvloed (bv. spam via het websiteformulier)
-const ONDERWERP = "https://motorapp.pages.dev"; // contact voor de pushdiensten (VAPID "sub")
+const ONDERWERP = "https://app.garagecockpit.nl"; // contact voor de pushdiensten (VAPID "sub")
 
 // VAPID-sleutelpaar ophalen, of bij het allereerste gebruik aanmaken
 async function haalVapid(db: SupabaseClient): Promise<Vapid> {

@@ -1,4 +1,4 @@
--- Demo-gegevens voor de Motorapp (december 2026).
+-- Demo-gegevens voor GarageCockpit (december 2026).
 -- Alles is verzonnen: namen, 06-nummers in de reeks 06-0000xxxx (bestaat niet), e-mailadressen op
 -- example.com en kentekens met klinkers (worden in Nederland nooit uitgegeven).
 -- Herhaalbaar: vaste id's (md5 van een sleutel) met ON CONFLICT DO NOTHING; datums ten opzichte

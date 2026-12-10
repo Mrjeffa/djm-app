@@ -1,10 +1,10 @@
-// Service worker van de Motorapp.
+// Service worker van GarageCockpit.
 // - Maakt de app installeerbaar en laat hem starten zonder netwerk (laatste versie).
 // - Toont pushmeldingen voor de beheerder (verstuurd door edge function push-melding).
 // Bewust zuinig: alleen eigen bestanden worden gecachet, nooit Supabase/Cloudinary
 // (gegevens en inloggen gaan altijd live naar de server).
 
-const CACHE = "motorapp-v3";
+const CACHE = "garagecockpit-v3";
 const MAX_ASSETS = 80; // oude bestanden van eerdere versies opruimen
 
 self.addEventListener("install", (e) => {

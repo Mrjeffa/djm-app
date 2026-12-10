@@ -1,4 +1,4 @@
--- Motorapp: de app neutraal en per motorzaak instelbaar (december 2026).
+-- GarageCockpit: de app neutraal en per motorzaak instelbaar (december 2026).
 -- Toegepast op Supabase als migraties "motorapp_bedrijfsgegevens" en "motorapp_neutrale_meldingen".
 -- Herhaalbaar.
 

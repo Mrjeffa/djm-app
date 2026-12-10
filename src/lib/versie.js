@@ -42,7 +42,7 @@ export async function nieuweVersieBeschikbaar() {
   }
 }
 
-const NIEUWE_VERSIE_EVENT = "motorapp-nieuwe-versie";
+const NIEUWE_VERSIE_EVENT = "garagecockpit-nieuwe-versie";
 
 // Handmatig zoeken naar een update. Geeft "nieuw", "nieuwste" of "onbekend" (offline of
 // ontwikkelversie). Bij "nieuw" verschijnt ook de gewone melding.
