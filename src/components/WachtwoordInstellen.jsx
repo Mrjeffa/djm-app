@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { merk, useBedrijf } from '../lib/bedrijf.js'
 import { supabase } from '../lib/supabase.js'
 
 const T = { bg:'#F8F8F8', surf:'#FFFFFF', border:'#E0E0E0', accent:'#E31E24', text:'#1A1A1A', muted:'#767676', red:'#DC2626', green:'#16A34A' }
 
 export default function WachtwoordInstellen({ onKlaar }) {
+  const logo = merk(useBedrijf())
   const [wachtwoord, setWachtwoord] = useState('')
   const [herhaal, setHerhaal] = useState('')
   const [laden, setLaden] = useState(false)
@@ -26,8 +28,8 @@ export default function WachtwoordInstellen({ onKlaar }) {
     <div style={{ display:'flex', alignItems:'center', justifyContent:'center', minHeight:'100vh', background:T.bg, padding:20, fontFamily:'sans-serif' }}>
       <div style={{ width:'100%', maxWidth:380 }}>
         <div style={{ textAlign:'center', marginBottom:32 }}>
-          <div style={{ fontSize:28, fontWeight:900, letterSpacing:3, color:T.text }}>DE JONGE</div>
-          <div style={{ fontSize:13, fontWeight:600, letterSpacing:5, color:T.accent, marginTop:4 }}>MOTOREN</div>
+          <div style={{ fontSize:28, fontWeight:900, letterSpacing:3, color:T.text }}>{logo.boven}</div>
+          {logo.onder && <div style={{ fontSize:13, fontWeight:600, letterSpacing:logo.onder.length > 14 ? 3 : 5, color:T.accent, marginTop:4 }}>{logo.onder}</div>}
         </div>
         <div style={{ background:T.surf, border:`1px solid ${T.border}`, borderRadius:10, padding:28 }}>
           {klaar ? (

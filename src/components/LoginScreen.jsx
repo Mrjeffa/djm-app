@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { merk, useBedrijf } from '../lib/bedrijf.js'
 import { supabase } from '../lib/supabase.js'
 import { JuridischModal, CookieBanner, PRIVACY_VERSIE, VOORWAARDEN_VERSIE } from './Juridisch.jsx'
 import { appOrigin } from '../lib/appAdres.js'
@@ -7,7 +8,9 @@ const T_LIGHT = { bg:'#F8F8F8', surf:'#FFFFFF', surf2:'#F2F2F2', border:'#E0E0E0
 const T_DARK  = { bg:'#111111', surf:'#1C1C1E', surf2:'#2C2C2E', border:'#38383A', accent:'#E31E24', text:'#F2F2F7', muted:'#8E8E93', red:'#FF453A' }
 let T = {...T_LIGHT}
 
-const Logo = () => (
+const Logo = () => {
+  const { boven, onder } = merk(useBedrijf())
+  return (
   <div style={{ textAlign:'center', marginBottom:32 }}>
     <div style={{
       display:'inline-flex', flexDirection:'column', alignItems:'center',
@@ -16,12 +19,15 @@ const Logo = () => (
       padding:'18px 36px 14px',
       boxShadow:`0 0 0 2px ${T.bg}, 0 0 0 5px ${T.accent}60, 0 4px 16px rgba(0,0,0,0.15)`,
     }}>
-      <div style={{ fontSize:26, fontWeight:900, letterSpacing:4, color:'#FFFFFF', fontFamily:'Barlow Condensed, sans-serif', lineHeight:1 }}>DE JONGE</div>
-      <div style={{ width:'80%', height:1, background:T.accent, margin:'6px 0 5px' }}/>
-      <div style={{ fontSize:11, fontWeight:600, letterSpacing:6, color:'#FFFFFF', fontFamily:'Barlow Condensed, sans-serif' }}>MOTOREN</div>
+      <div style={{ fontSize:26, fontWeight:900, letterSpacing:4, color:'#FFFFFF', fontFamily:'Barlow Condensed, sans-serif', lineHeight:1 }}>{boven}</div>
+      {onder && <>
+        <div style={{ width:'80%', height:1, background:T.accent, margin:'6px 0 5px' }}/>
+        <div style={{ fontSize:11, fontWeight:600, letterSpacing:onder.length > 14 ? 3 : 6, color:'#FFFFFF', fontFamily:'Barlow Condensed, sans-serif' }}>{onder}</div>
+      </>}
     </div>
   </div>
-)
+  )
+}
 
 const leegReg = { voornaam:'', achternaam:'', telefoon:'', adres:'', woonplaats:'' }
 

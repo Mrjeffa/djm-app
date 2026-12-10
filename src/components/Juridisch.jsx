@@ -1,14 +1,15 @@
 import { useState } from "react";
+import { adresRegel, useBedrijf } from "../lib/bedrijf.js";
 
 // ── Juridische documenten: privacybeleid, algemene voorwaarden, cookiemelding ──
 // Versienummers: verhoog bij inhoudelijke wijziging zodat opnieuw akkoord gevraagd kan worden.
-export const PRIVACY_VERSIE = "2026-07";
-export const VOORWAARDEN_VERSIE = "2026-07";
+export const PRIVACY_VERSIE = "2026-12";
+export const VOORWAARDEN_VERSIE = "2026-12";
 
-const BEDRIJF = {
-  naam: "De Jonge Motoren",
-  adres: "Stevinweg 14, Tholen",
-  email: "info@dejongemotoren.nl",
+// Bedrijfsgegevens uit de instellingen; zonder e-mailadres is het telefoonnummer het contact
+const useJuridischeGegevens = () => {
+  const b = useBedrijf();
+  return { naam: b.naam, adres: adresRegel(b), contact: b.email || (b.telefoon ? `telefoon ${b.telefoon}` : "de contactgegevens in de app") };
 };
 
 // Basis-styling (thema-kleuren via prop T, zodat het werkt in login én app)
@@ -21,6 +22,7 @@ const stijl = (T) => ({
 
 export function PrivacyBeleid({ T }) {
   const s = stijl(T);
+  const BEDRIJF = useJuridischeGegevens();
   return (
     <div>
       <div style={s.muted}>Versie {PRIVACY_VERSIE} · {BEDRIJF.naam}, {BEDRIJF.adres}</div>
@@ -29,7 +31,7 @@ export function PrivacyBeleid({ T }) {
       <p style={s.p}>
         {BEDRIJF.naam}, gevestigd aan {BEDRIJF.adres}, is verantwoordelijk voor de verwerking van
         persoonsgegevens zoals beschreven in dit privacybeleid. Voor vragen over privacy kun je
-        contact opnemen via <strong>{BEDRIJF.email}</strong>.
+        contact opnemen via <strong>{BEDRIJF.contact}</strong>.
       </p>
 
       <h2 style={s.h2}>2. Welke gegevens verwerken wij?</h2>
@@ -97,7 +99,7 @@ export function PrivacyBeleid({ T }) {
         <li style={s.li}><strong>Inzage en dataportabiliteit</strong> — via <em>Instellingen → Privacy &amp; gegevens → Download mijn gegevens</em> download je al je gegevens.</li>
         <li style={s.li}><strong>Rectificatie</strong> — je kunt je gegevens zelf aanpassen via Instellingen.</li>
         <li style={s.li}><strong>Verwijdering</strong> — via <em>Instellingen → Privacy &amp; gegevens → Account verwijderen</em> verwijder je zelf je account. Gegevens die onder de wettelijke bewaarplicht van onze administratie vallen, bewaren wij tot die termijn is verstreken.</li>
-        <li style={s.li}><strong>Bezwaar en beperking</strong> — neem contact op via {BEDRIJF.email}.</li>
+        <li style={s.li}><strong>Bezwaar en beperking</strong> — neem contact op via {BEDRIJF.contact}.</li>
         <li style={s.li}><strong>Klacht</strong> — je hebt het recht een klacht in te dienen bij de Autoriteit Persoonsgegevens (autoriteitpersoonsgegevens.nl).</li>
       </ul>
 
@@ -112,6 +114,7 @@ export function PrivacyBeleid({ T }) {
 
 export function AlgemeneVoorwaarden({ T }) {
   const s = stijl(T);
+  const BEDRIJF = useJuridischeGegevens();
   return (
     <div>
       <div style={s.muted}>Versie {VOORWAARDEN_VERSIE} · {BEDRIJF.naam}, {BEDRIJF.adres}</div>
@@ -169,7 +172,7 @@ export function AlgemeneVoorwaarden({ T }) {
       <h2 style={s.h2}>8. Wijzigingen en toepasselijk recht</h2>
       <p style={s.p}>
         Wij kunnen deze voorwaarden wijzigen; de actuele versie staat in de app. Op deze voorwaarden
-        is Nederlands recht van toepassing. Vragen? Mail naar {BEDRIJF.email}.
+        is Nederlands recht van toepassing. Vragen? Neem contact op via {BEDRIJF.contact}.
       </p>
     </div>
   );
@@ -203,7 +206,7 @@ export function JuridischModal({ type, T, onClose }) {
 
 // ── Cookiemelding bij eerste bezoek ─────────────────────────────────────────
 // Alleen functionele cookies/lokale opslag → informeren volstaat (geen consent-muur nodig).
-const COOKIE_KEY = "djm_cookie_melding_v1";
+const COOKIE_KEY = "motorapp_cookie_melding_v1";
 
 export function CookieBanner({ T, onToonPrivacy }) {
   const [gezien, setGezien] = useState(() => {

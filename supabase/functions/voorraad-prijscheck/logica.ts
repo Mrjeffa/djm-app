@@ -8,7 +8,7 @@
 export const MO_BASIS = "https://www.motoroccasion.nl";
 export const KM_MARGE = 10_000;          // "ongeveer dezelfde km-stand"
 export const MIN_MARGE = 1_000;          // vraagprijs minimaal inkoop + €1.000
-export const EIGEN_DEALER = "De Jonge Motoren"; // eigen advertenties niet als concurrent tellen
+export const EIGEN_DEALER = "MST Motor Service Tholen"; // eigen advertenties niet als concurrent tellen
 
 export type Aanbod = {
   prijs: number | null; bouwjaar: number | null; km: number | null;

@@ -64,7 +64,7 @@ BEGIN
   IF public.is_admin() THEN RETURN NEW; END IF; -- de beheerder plant zelf in, ook op een volle dag
   IF TG_OP = 'UPDATE' THEN
     IF NEW.dag_gekozen IS DISTINCT FROM OLD.dag_gekozen THEN
-      RAISE EXCEPTION 'Afspraken kunnen alleen door De Jonge Motoren gewijzigd worden';
+      RAISE EXCEPTION 'Afspraken kunnen alleen door de zaak gewijzigd worden';
     END IF;
     RETURN NEW;
   END IF;
@@ -72,7 +72,7 @@ BEGIN
     RETURN NEW;
   END IF;
   -- Twee aanvragen tegelijk voor dezelfde dag: na elkaar afhandelen
-  PERFORM pg_advisory_xact_lock(hashtext('djm_dagcapaciteit'), NEW.datum - DATE '2000-01-01');
+  PERFORM pg_advisory_xact_lock(hashtext('motorapp_dagcapaciteit'), NEW.datum - DATE '2000-01-01');
   SELECT count(*) INTO v_aantal FROM public.afspraken a
    WHERE a.datum = NEW.datum AND private.telt_voor_dagcapaciteit(a.status, a.dag_gekozen);
   IF v_aantal >= private.max_afspraken_per_dag() THEN
@@ -130,7 +130,7 @@ BEGIN
   IF v_count >= 3 THEN
     RETURN jsonb_build_object(
       'success', false,
-      'fout', 'Er zijn al meerdere aanvragen met dit telefoonnummer vandaag verstuurd. Bel ons direct op 0166-606090.'
+      'fout', 'Er zijn al meerdere aanvragen met dit telefoonnummer vandaag verstuurd. Bel ons direct.'
     );
   END IF;
 
@@ -177,7 +177,7 @@ BEGIN
   IF v_count >= private.max_afspraken_per_dag() THEN
     RETURN jsonb_build_object(
       'success', false,
-      'fout', 'Deze dag zit vol. Kies een andere datum of bel ons op 0166-606090.'
+      'fout', 'Deze dag zit vol. Kies een andere datum of bel ons.'
     );
   END IF;
 
@@ -198,9 +198,9 @@ BEGIN
   RETURN jsonb_build_object('success', true);
 EXCEPTION WHEN OTHERS THEN
   IF SQLERRM LIKE 'Deze dag zit vol%' THEN -- tegelijk door iemand anders volgeboekt
-    RETURN jsonb_build_object('success', false, 'fout', 'Deze dag zit vol. Kies een andere datum of bel ons op 0166-606090.');
+    RETURN jsonb_build_object('success', false, 'fout', 'Deze dag zit vol. Kies een andere datum of bel ons.');
   END IF;
-  RETURN jsonb_build_object('success', false, 'fout', 'Er is een technische fout opgetreden. Bel ons op 0166-606090.');
+  RETURN jsonb_build_object('success', false, 'fout', 'Er is een technische fout opgetreden. Bel ons.');
 END;
 $function$;
 

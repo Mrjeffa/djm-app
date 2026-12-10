@@ -129,7 +129,7 @@ BEGIN
   IF v_count >= 3 THEN
     RETURN jsonb_build_object(
       'success', false,
-      'fout', 'Er zijn al meerdere aanvragen met dit telefoonnummer vandaag verstuurd. Bel ons direct op 0166-606090.'
+      'fout', 'Er zijn al meerdere aanvragen met dit telefoonnummer vandaag verstuurd. Bel ons direct.'
     );
   END IF;
 
@@ -176,7 +176,7 @@ BEGIN
   IF v_count >= v_max_per_dag THEN
     RETURN jsonb_build_object(
       'success', false,
-      'fout', 'Deze dag zit vol. Kies een andere datum of bel ons op 0166-606090.'
+      'fout', 'Deze dag zit vol. Kies een andere datum of bel ons.'
     );
   END IF;
 
@@ -196,7 +196,7 @@ BEGIN
 
   RETURN jsonb_build_object('success', true);
 EXCEPTION WHEN OTHERS THEN
-  RETURN jsonb_build_object('success', false, 'fout', 'Er is een technische fout opgetreden. Bel ons op 0166-606090.');
+  RETURN jsonb_build_object('success', false, 'fout', 'Er is een technische fout opgetreden. Bel ons.');
 END;
 $function$;
 
@@ -230,7 +230,7 @@ BEGIN
   WHERE telefoon = p_telefoon
     AND created_at > now() - interval '24 hours';
   IF v_count >= 3 THEN
-    RAISE EXCEPTION 'Te veel aanvragen. Bel ons direct op 0166-606090.';
+    RAISE EXCEPTION 'Te veel aanvragen. Bel ons direct.';
   END IF;
   INSERT INTO inkoop_aanvragen (naam, telefoon, merk, model, bouwjaar, km)
   VALUES (p_naam, p_telefoon, p_merk, p_model, p_bouwjaar, p_km);

@@ -70,7 +70,7 @@ ruimt niets op en stuurt geen mail.
 | `SUPABASE_URL` | `https://xftnovnldcdfohqlqgor.supabase.co` |
 | `SUPABASE_SERVICE_ROLE_KEY` | de **service-role** key (Supabase → Project Settings → API). **Nooit** in de frontend of git. |
 | `RESEND_API_KEY` | Resend API-key |
-| `DIGEST_FROM` | afzender, bv. `Inkoop-radar <radar@dejongemotoren.nl>` (geverifieerd domein in Resend) |
+| `DIGEST_FROM` | afzender, bv. `Inkoop-radar <radar@jouwdomein.nl>` (geverifieerd domein in Resend) |
 | `DIGEST_TO` | ontvanger(s), komma-gescheiden bij meerdere |
 
 ### 2. Repo-variables (zelfde scherm → **Variables**) — optioneel, hebben defaults
@@ -109,7 +109,7 @@ Het omgekeerde van de inkoop-radar: staat je eigen vraagprijs nog goed?
 
 - **Vergelijking**: zelfde model en bouwjaar, max. 10.000 km verschil, prijs
   laag → hoog. Overgeslagen: nieuw/0 km, prijs op aanvraag, BTW-motoren en je
-  eigen advertenties (dealernaam "De Jonge Motoren", zie `EIGEN_DEALER`).
+  eigen advertenties (eigen dealernaam, zie `EIGEN_DEALER`).
   Eén zoekverzoek per motor, plus hooguit één merkpagina per merk.
 - **Minimum** = inkoopprijs + € 1.000. De inkoopprijs vul je in bij Voorraad
   (toevoegen/wijzigen) en staat in de aparte admin-tabel `voorraad_inkoop`,

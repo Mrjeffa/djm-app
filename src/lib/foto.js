@@ -9,6 +9,8 @@
 //   naar Cloudinary, dat zet het om naar jpg.
 
 const CL_CLOUD = "dkfdwnep4";
+// Naam van het unsigned upload-preset in Cloudinary (Settings → Upload). Hernoem je het preset,
+// pas dan deze naam aan (en UPLOAD_PRESET in de edge function cloudinary-sign).
 const CL_PRESET = "Djm app";
 const MAX_ZIJDE = 1920;
 const DOEL_BYTES = 1024 * 1024;           // na verkleinen hooguit ~1 MB

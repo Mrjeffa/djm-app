@@ -2,7 +2,7 @@
 -- Toegepast op Supabase (project xftnovnldcdfohqlqgor) als migratie "website_koppeling_en_realtime".
 -- Herhaalbaar: opnieuw draaien geeft geen fouten.
 --
--- Aanleiding (analyse van de website-code, repo djm-website):
+-- Aanleiding (analyse van de website-code, repo motorapp-website):
 --  * maak_afspraak gaf bij een weigering {success:false} terug met HTTP 200; de website
 --    kijkt alleen naar `error` en toonde dan "Bedankt" terwijl er niets was opgeslagen.
 --    → weigeringen geven nu een echte fout (RAISE); de website toont dan "Versturen lukte niet".
@@ -54,7 +54,7 @@ BEGIN
   WHERE telefoon = trim(p_telefoon)
     AND created_at > NOW() - INTERVAL '24 hours';
   IF v_count >= 3 THEN
-    RAISE EXCEPTION 'Er zijn al meerdere aanvragen met dit telefoonnummer verstuurd. Bel ons direct op 0166-606090.';
+    RAISE EXCEPTION 'Er zijn al meerdere aanvragen met dit telefoonnummer verstuurd. Bel ons direct.';
   END IF;
 
   IF NOT v_zonder_dag THEN
@@ -81,7 +81,7 @@ BEGIN
     FROM afspraken a
     WHERE a.datum = p_datum AND private.telt_voor_dagcapaciteit(a.status, a.dag_gekozen);
     IF v_count >= private.max_afspraken_per_dag() THEN
-      RAISE EXCEPTION 'Deze dag zit vol. Kies een andere datum of bel ons op 0166-606090.';
+      RAISE EXCEPTION 'Deze dag zit vol. Kies een andere datum of bel ons.';
     END IF;
   END IF;
 

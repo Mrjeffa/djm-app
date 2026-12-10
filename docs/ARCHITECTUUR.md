@@ -1,4 +1,4 @@
-# De Jonge Motoren — architectuur van de app
+# Motorapp — architectuur van de app
 
 Dit document beschrijft hoe de app in elkaar zit: onderdelen, tabbladen, datastromen, database,
 achtergrondtaken en de koppeling met de website. Bedoeld voor een ontwikkelaar die de app overneemt
@@ -14,13 +14,13 @@ Eén Supabase-database wordt gedeeld door drie "voorkanten" en een paar achtergr
 flowchart LR
   subgraph Gebruikers
     K[Klant<br/>telefoon/browser]
-    A[Beheerder<br/>De Jonge Motoren]
+    A[Beheerder<br/>motorzaak]
     B[Bezoeker website]
   end
 
   subgraph CF[Cloudflare Pages]
-    APP[djm-app<br/>React-PWA]
-    WEB[djm-website<br/>Next.js]
+    APP[motorapp<br/>React-PWA]
+    WEB[motorapp-website<br/>Next.js]
   end
 
   subgraph SB[Supabase  xftnovnldcdfohqlqgor]
@@ -48,11 +48,11 @@ flowchart LR
 
 | Onderdeel | Repo / plek | Wat |
 |---|---|---|
-| **App** (dit repo) | `Mrjeffa/djm-app` → Cloudflare Pages | Klantportaal én beheer-app in één PWA. |
-| **Website** | `Mrjeffa/djm-website` → Cloudflare Pages (`www.dejongemotoren.nl`) | Publieke site: occasions, werkplaats, formulieren. Zie §11. |
+| **App** (dit repo) | `Mrjeffa/motorapp` → Cloudflare Pages (project `motorapp`) | Klantportaal én beheer-app in één PWA. |
+| **Website** | `Mrjeffa/motorapp-website` → Cloudflare Pages (project `motorapp-website`) | Publieke site: occasions, werkplaats, formulieren. Zie §11. |
 | **Database** | Supabase-project `xftnovnldcdfohqlqgor` (Free plan, regio eu-west-3) | Postgres met Row Level Security, Auth, Realtime, edge functions. |
 | **Achtergrondtaken** | `.github/workflows/` + `inkoop-radar/` (Python) | Inkoop-radar (dagelijks), voorraad-prijscheck (wekelijks), beveiligingstest. |
-| **Foto's** | Cloudinary (cloud `dkfdwnep4`, preset `Djm app`) | Upload vanuit de app, tonen met transformaties (`/upload/c_scale,w_…/`). |
+| **Foto's** | Cloudinary (cloud `dkfdwnep4`, upload-preset in `lib/foto.js`) | Upload vanuit de app, tonen met transformaties (`/upload/c_scale,w_…/`). |
 
 ## 2. Techniek
 
@@ -62,8 +62,8 @@ flowchart LR
   worden in de database afgedwongen met RLS — de frontend is nooit de beveiliging.
 - **Hosting:** Cloudflare Pages bouwt `main` (`npm run build` → `dist/`). `public/_redirects`
   stuurt alle routes naar `index.html`; `public/_headers` zet CSP, HSTS e.d. en caching.
-  **Vast adres: `https://djm-app.pages.dev`** (`src/lib/appAdres.js`). Cloudflare geeft elke
-  deploy ook een eigen adres (`<hash>.djm-app.pages.dev`) en elke branch een testadres; die
+  **Vast adres: `https://motorapp.pages.dev`** (`src/lib/appAdres.js`). Cloudflare geeft elke
+  deploy ook een eigen adres (`<hash>.motorapp.pages.dev`) en elke branch een testadres; die
   blijven altijd op die ene versie staan en krijgen dus nooit updates. Op zo'n adres toont
   `VerkeerdAdres.jsx` een waarschuwing met een knop naar het vaste adres, en links in e-mails
   (uitnodiging, wachtwoord vergeten) gaan altijd naar het vaste adres (`appOrigin()`).
@@ -72,7 +72,7 @@ flowchart LR
 ## 3. Mappenstructuur
 
 ```
-djm-app/
+motorapp/
 ├─ index.html                 # HTML-schil, fonts, manifest/iconen, theme-color
 ├─ public/
 │  ├─ _headers                # Cloudflare: CSP, HSTS, caching (sw.js/manifest no-cache)
@@ -82,7 +82,7 @@ djm-app/
 │  ├─ factuur-sjabloon.xlsx   # factuursjabloon van de zaak (zonder klantgegevens), zie §5
 │  ├─ icons/                  # app-iconen, badge, favicons
 │  ├─ larsson_voertuigen.json # opzoektabel onderdelen (Larsson), lazy geladen
-│  └─ autoscout-djm.user.js   # Tampermonkey-script dat het AutoScout-formulier invult
+│  └─ autoscout-motorapp.user.js # Tampermonkey-script dat het AutoScout-formulier invult
 ├─ src/
 │  ├─ main.jsx                # React-start + import van lib/pwa.js
 │  ├─ App.jsx                 # sessie, rol bepalen, lazy laden Admin/Klant, foutvangnet
@@ -112,6 +112,7 @@ djm-app/
 │     ├─ onderhoudslijst.js   # onderhoudslijst: sjabloon, opbouwen, voortgang, samenvatting
 │     ├─ factuur.js           # factuur: regels, prijzen, prijslijst lezen, Excel vullen
 │     ├─ winterstalling.js    # winterstalling: seizoen, statussen, zoeken, doorzetten, Excel
+│     ├─ bedrijf.js           # bedrijfsgegevens van de zaak (instellingen.bedrijf), logo-tekst, links
 │     └─ laden.js             # lazy laden met één keer herladen na een update
 ├─ supabase/
 │  ├─ functions/              # edge functions (Deno): zie §9
@@ -138,7 +139,7 @@ main.jsx → lib/pwa.js (service worker + installatievraag opvangen)
   token zelf. In de geïnstalleerde app op iOS is de opslag gescheiden van Safari: één keer
   inloggen in de app.
 - **Rol:** `checkIsAdmin()` leest `admins` (RLS: alleen de eigen rij). Een hint wordt in
-  `sessionStorage` (`djm_admin_v1`) bewaard zodat herladen geen laadscherm geeft. Die hint
+  `sessionStorage` (`motorapp_admin_v1`) bewaard zodat herladen geen laadscherm geeft. Die hint
   bepaalt alleen welk scherm je ziet; wat je mag lezen/schrijven bepaalt de database.
 - **Klant koppelen** (`koppelKlant`, alleen voor niet-admins): zoekt een `klanten`-rij op e-mail;
   bestaat die zonder account, dan wordt `user_id` gezet; anders wordt er een aangemaakt.
@@ -172,7 +173,7 @@ al open staat). Geldige pagina's staan in `ADMIN_PAGINAS`.
 | `stalling` | `WinterstallingPage` → `StallingModal` | Winterstallingslijst per seizoen: aanvragen verwerken, reserveringen, binnen/opgehaald, betaald, doorzetten naar volgend jaar, Excel, aantal plaatsen | winterstalling, klanten, motoren, beheer_instellingen |
 | `inkoop` | `InkoopRadarPage` | Leads van 2dehands met inkoopadvies (Motoroccasion), populaire modellen | inkoop_leads, inkoop_radar_status, inkoop_populair |
 | `website` | `WebsiteBeheer` (via Instellingen → "Website aanpassen") | Teksten, foto's, FAQ, blog, Google-teksten en eigen dienst-/infopagina's van de website, zie §5b | website_blokken, website_faq, blog_posts, website_paginas (+ historie) |
-| `instellingen` | `InstellingenPage` | Knop "Website aanpassen", pushmeldingen, bericht aan klanten, openingstijden, afspraken per dag, gesloten periodes, tarieven, afspraaksoorten, medewerkers, kleurcategorieën, inkoop-radar, import/export (xlsx) | instellingen, push_abonnementen |
+| `instellingen` | `InstellingenPage` | Bedrijfsgegevens (naam, adres, telefoon, WhatsApp, e-mail, KvK, btw), knop "Website aanpassen", pushmeldingen, bericht aan klanten, openingstijden, afspraken per dag, gesloten periodes, tarieven, afspraaksoorten, medewerkers, kleurcategorieën, inkoop-radar, import/export (xlsx) | instellingen, push_abonnementen |
 
 **Belangrijke modals:** `AfspraakModal` (nieuwe afspraak: bestaande klant / nieuwe klant / intern,
 soorten, medewerkers, kleurcategorie, herhalen, klus-fases), `AfspraakEditModal`, `AfwerkModal`
@@ -293,10 +294,10 @@ Bij **Afwerken** worden "Uitgevoerde werkzaamheden" en de km-stand uit de lijst 
   Koning" bij de K), één woord geldt als achternaam. Sorteren bovenaan de lijst
   (`SORTERINGEN`: achternaam A-Z/Z-A, merk en type, status, niet betaald eerst, binnen op,
   laatst toegevoegd); de keuze wordt per apparaat onthouden (`localStorage`
-  `djm_stalling_sortering`). De Excel-export volgt dezelfde volgorde. Bij een gekoppelde klant
+  `motorapp_stalling_sortering`). De Excel-export volgt dezelfde volgorde. Bij een gekoppelde klant
   tonen en sorteren de lijst en de export de actuele klantnaam (en telefoon), ook als de klant na
   het opslaan van de reservering is hernoemd. De kolom `nummer` bestaat
-  nog (oude nummers uit de import), maar wordt niet meer getoond of ingevuld.
+  nog, maar wordt niet meer getoond of ingevuld.
 - Doorzetten (`doorzetRegels()`): één reservering of "Alles doorzetten" naar het volgende
   seizoen: zelfde klant, motor en pakket; status gereserveerd, niet betaald,
   zonder werkzaamheden en opmerking. Wat er al staat (zelfde motor of al doorgezet) wordt
@@ -306,8 +307,6 @@ Bij **Afwerken** worden "Uitgevoerde werkzaamheden" en de km-stand uit de lijst 
 - Aantal plaatsen: `beheer_instellingen.winterstalling_plaatsen` ("vol" als het er meer zijn).
 - Bij de klantmotor (Klanten) staat een label "❄ 2026 · Binnen" (binnen gaat voor, dan het
   lopende seizoen, dan het laatste).
-- De lijst van 2026 is op 27 november 2026 eenmalig geïmporteerd (bron `import`): 37 klanten,
-  39 motoren, 41 reserveringen, allemaal status Binnen.
 
 **Foutafhandeling:** opslaan in de beheer-app controleert de `error` van Supabase en toont een
 melding (klant toevoegen, uitnodigen, voorraad toevoegen/wijzigen, verkoop, afwerken,
@@ -390,8 +389,8 @@ flowchart TB
 
 ## 5b. Website aanpassen (`WebsiteBeheer.jsx`)
 
-Beheer van de inhoud van www.dejongemotoren.nl zonder developer. Uitgangspunt: **vaste velden per
-pagina, geen vrije paginabouwer** (werkplan "Website aanpassen in de DJM-app", fase 1 t/m 5).
+Beheer van de inhoud van de website zonder developer. Uitgangspunt: **vaste velden per
+pagina, geen vrije paginabouwer** (werkplan "Website aanpassen in de app", fase 1 t/m 5).
 Ingang: Instellingen → "Website aanpassen" (`page = "website"`, ook `/?pagina=website`).
 
 | Scherm | Tabel | Wat |
@@ -467,7 +466,7 @@ geblokkeerd is, zoals in een privévenster).
 
 ## 7. PWA en pushmeldingen
 
-- **Service worker** (`public/sw.js`, cache `djm-v2`): cachet alleen eigen bestanden.
+- **Service worker** (`public/sw.js`, cache `motorapp-v3`): cachet alleen eigen bestanden.
   Navigatie network-first met offline-fallback (alleen een echte HTML-pagina wordt als `/`
   bewaard); `/assets/*` cache-first (hash in de naam); `/icons/*` uit de cache en op de
   achtergrond ververst. Supabase/Cloudinary/RDW nooit. Toont pushmeldingen en opent bij een
@@ -520,7 +519,7 @@ geblokkeerd is, zoals in een privévenster).
 | `producten` | onderdelen/accessoires te koop | iedereen: actief en niet verkocht; admin: alles |
 | `klussen` | meerdaagse klussen met fases | alleen admin |
 | `taken` | takenlijst beheerder | alleen admin (eigen) |
-| `instellingen` | één rij (`id=1`): openingstijden, gesloten dagen, tarieven, soorten, medewerkers, kleurcategorieën, `verkoop_extras` (lijst extra's bij verkoop), `onderhoudslijst` (sjabloon), `max_afspraken_per_dag`, `inkoop_bewaar_dagen` (`website_content`: oud, niet meer gebruikt) | iedereen lezen; admin wijzigen |
+| `instellingen` | één rij (`id=1`): openingstijden, gesloten dagen, tarieven, soorten, medewerkers, kleurcategorieën, `verkoop_extras` (lijst extra's bij verkoop), `onderhoudslijst` (sjabloon), `max_afspraken_per_dag`, `inkoop_bewaar_dagen`, `bedrijf` (bedrijfsgegevens, zie `lib/bedrijf.js`) (`website_content`: oud, niet meer gebruikt) | iedereen lezen; admin wijzigen |
 | `inkoop_leads` / `inkoop_radar_status` / `inkoop_populair` / `inkoop_aanvragen` | inkoop-radar en inkoopaanvragen van de website | alleen admin (+ service role) |
 | `push_abonnementen` | pushapparaten van admins | admin: eigen |
 | `push_log` / `push_sleutels` | verstuurde meldingen, VAPID-sleutels | alleen server (service role) |
@@ -578,11 +577,13 @@ Wijzigingen worden als migratie toegepast (Supabase → migraties) en per onderw
 `website_cms.sql` (website-beheer: tabellen, regels, startinhoud), `verkoop_extras.sql`
 (extra's bij verkoop), `onderhoudslijst.sql` (onderhoudslijst per afspraak), `facturen.sql`
 (factuurnummer en prijslijst), `winterstalling.sql` (stallingslijst, website-aanvraag, e-mail
-optioneel), plus
+optioneel), `motorapp.sql` (bedrijfsgegevens, neutrale foutmeldingen), plus
 `supabase/functions/voorraad-prijscheck/schema.sql` en `inkoop-radar/schema.sql`. Ze zijn
 herhaalbaar. Tests (draaien in de SQL Editor, draaien alles terug): `rls-test.sql`,
 `dagcapaciteit-test.sql`, `website-test.sql`, `verkochte-voorraad-test.sql`, `website-cms-test.sql`,
 `verkoop-extras-test.sql`, `onderhoudslijst-test.sql`, `facturen-test.sql`, `winterstalling-test.sql`.
+`demo-data.sql` vult een lege database met verzonnen demo-gegevens (klanten, motoren, afspraken,
+voorraad, winterstalling; 06-0000-nummers, example.com, kentekens met klinkers).
 
 ## 9. Edge functions (`supabase/functions/`)
 
@@ -608,10 +609,11 @@ functie controleert zelf `is_admin()` waar nodig.
 Secrets (GitHub → Settings → Secrets): `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`,
 `DIGEST_FROM`, `DIGEST_TO`. Zie `inkoop-radar/README.md`.
 
-## 11. Koppeling met de website (`Mrjeffa/djm-website`)
+## 11. Koppeling met de website (`Mrjeffa/motorapp-website`)
 
 De website is een Next.js 15-site (App Router, edge-rendering via `@cloudflare/next-on-pages`)
-op Cloudflare Pages (`https://www.dejongemotoren.nl`). Hij gebruikt dezelfde database met de
+op Cloudflare Pages (project `motorapp-website`, `https://motorapp-website.pages.dev`; eigen domein
+via `NEXT_PUBLIC_SITE_URL`). Bedrijfsgegevens van de website staan in `src/lib/site.ts`. Hij gebruikt dezelfde database met de
 **publieke** sleutel (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) en
 heeft geen service-role key. Elke pagina wordt per verzoek opgebouwd (geen ISR/cache).
 
@@ -636,7 +638,7 @@ stallingsaanvraag (tab Stalling, pushmelding).
 
 De website linkt niet naar de app (de app wordt alleen in tekst genoemd).
 
-**Website-beheer (§5b) aan de website-kant** (repo djm-website, sinds 26 november 2026):
+**Website-beheer (§5b) aan de website-kant** (repo motorapp-website, sinds 26 november 2026):
 - `src/lib/cms.ts`: één query per bezoek naar `website_blokken` (React `cache`), met terugval
   op de tekst in de code als een veld leeg is, een onbekende code bevat of de database
   onbereikbaar is. Vult `{jaren}`, `{telefoon}`, `{whatsapp}` en `{tarief:…}` in. Ook de
@@ -655,7 +657,7 @@ De website linkt niet naar de app (de app wordt alleen in tekst genoemd).
 Een wijziging in de app staat dus direct op de website (elke pagina wordt per bezoek
 opgebouwd).
 
-**Bekende punten in de website-code** (repo djm-website, nog niet aangepast):
+**Bekende punten in de website-code** (repo motorapp-website, nog niet aangepast):
 - Formulieren kijken alleen naar `error`. Sinds november 2026 geeft `maak_afspraak` bij een
   weigering een echte fout, zodat de site "Versturen lukte niet" toont i.p.v. "Bedankt"; de
   precieze reden (`error.message`) wordt nog niet getoond.
@@ -672,7 +674,7 @@ opgebouwd).
 | Dienst | Waar | Wat |
 |---|---|---|
 | Supabase | overal | database, inloggen, realtime, edge functions |
-| Cloudinary | `lib/foto.js`, `cloudinary-delete` | foto-opslag (unsigned preset `Djm app`) |
+| Cloudinary | `lib/foto.js`, `cloudinary-delete` | foto-opslag (unsigned upload-preset, zie `lib/foto.js`) |
 | RDW open data (`opendata.rdw.nl`) | voorraad/klant-motor toevoegen | merk/model/bouwjaar op kenteken |
 | Motoroccasion.nl | inkoop-radar, `voorraad-prijscheck` | marktprijzen (één verzoek per motor, robots.txt gerespecteerd) |
 | 2dehands.be | inkoop-radar | nieuwe advertenties |

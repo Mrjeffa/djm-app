@@ -662,7 +662,7 @@ def stuur_digest(nieuwe_particulier):
         <p style="color:#777;font-size:13px;margin:4px 0 12px">Gesorteerd op prijs (laag → hoog). Bron: {BRON}.</p>
       </div>
       <table style="width:100%;border-collapse:collapse;border-top:1px solid #eee">{rijen}</table>
-      <p style="color:#999;font-size:11px;margin-top:16px">Automatisch gegenereerd door de DJM inkoop-radar.</p>
+      <p style="color:#999;font-size:11px;margin-top:16px">Automatisch gegenereerd door de inkoop-radar van de Motorapp.</p>
     </div>"""
 
     r = requests.post(

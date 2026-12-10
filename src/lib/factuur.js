@@ -1,6 +1,6 @@
 // Factuur als Excel-bestand, gemaakt vanuit de onderhoudslijst van een afspraak.
 //
-// Sjabloon: public/factuur-sjabloon.xlsx (de "Standaardfactuur De Jonge Motoren" van de zaak,
+// Sjabloon: public/factuur-sjabloon.xlsx (de standaardfactuur van de zaak,
 // zonder klantgegevens). We vullen alleen waarden in de bestaande cellen in en laten opmaak,
 // formules, keuzelijsten en printinstellingen ongemoeid. Excel rekent bij openen alles opnieuw
 // uit (fullCalcOnLoad in het sjabloon). Afdrukken op briefpapier: alleen kolom A–G gaat op papier.

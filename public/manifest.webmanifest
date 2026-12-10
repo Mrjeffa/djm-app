@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "De Jonge Motoren",
-  "short_name": "DJM",
-  "description": "Jouw motor, onderhoud en afspraken bij De Jonge Motoren in Tholen.",
+  "name": "MST Motor Service Tholen",
+  "short_name": "MST",
+  "description": "Jouw motor, onderhoud en afspraken bij MST Motor Service Tholen.",
   "lang": "nl",
   "start_url": "/",
   "scope": "/",

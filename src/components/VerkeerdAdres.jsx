@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { APP_URL, isDeployAdres } from "../lib/appAdres.js";
 
-const SLEUTEL = "djm-verkeerd-adres-verborgen";
+const SLEUTEL = "motorapp-verkeerd-adres-verborgen";
 const leesVerborgen = () => { try { return sessionStorage.getItem(SLEUTEL) === "1"; } catch { return false; } };
 
 export default function VerkeerdAdres() {

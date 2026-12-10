@@ -5,6 +5,10 @@ import LoginScreen from './components/LoginScreen.jsx'
 import WachtwoordInstellen from './components/WachtwoordInstellen.jsx'
 import UpdateMelding from './components/UpdateMelding.jsx'
 import VerkeerdAdres from './components/VerkeerdAdres.jsx'
+import { laadBedrijf } from './lib/bedrijf.js'
+
+// Bedrijfsgegevens (naam, adres, telefoon) meteen ophalen, ook voor het inlogscherm
+laadBedrijf()
 
 // Apart geladen: klanten downloaden de beheercode niet (kleiner, sneller, en
 // de admin-functies staan niet in hun browser). Wie admin is, bepaalt de
@@ -41,7 +45,7 @@ class FoutVangnet extends Component {
 }
 
 // Gecachte admin-hint: laadscherm voelt sneller aan bij refresh/wakeup
-const ADMIN_CACHE = 'djm_admin_v1'
+const ADMIN_CACHE = 'motorapp_admin_v1'
 const getCachedAdmin = () => { try { return sessionStorage.getItem(ADMIN_CACHE) === '1' } catch (_) { return false } }
 const setCachedAdmin = (v) => { try { sessionStorage.setItem(ADMIN_CACHE, v ? '1' : '0') } catch (_) {} }
 const clearCachedAdmin = () => { try { sessionStorage.removeItem(ADMIN_CACHE) } catch (_) {} }
