@@ -2,7 +2,7 @@
 -- Toegepast op Supabase (project xftnovnldcdfohqlqgor) als migratie "website_koppeling_en_realtime".
 -- Herhaalbaar: opnieuw draaien geeft geen fouten.
 --
--- Aanleiding (analyse van de website-code, repo motorapp-website):
+-- Aanleiding (analyse van de website-code, repo motorwebsite):
 --  * maak_afspraak gaf bij een weigering {success:false} terug met HTTP 200; de website
 --    kijkt alleen naar `error` en toonde dan "Bedankt" terwijl er niets was opgeslagen.
 --    → weigeringen geven nu een echte fout (RAISE); de website toont dan "Versturen lukte niet".
