@@ -1,4 +1,4 @@
-# Motorapp — architectuur van de app
+# GarageCockpit — architectuur van de app
 
 Dit document beschrijft hoe de app in elkaar zit: onderdelen, tabbladen, datastromen, database,
 achtergrondtaken en de koppeling met de website. Bedoeld voor een ontwikkelaar die de app overneemt
@@ -62,8 +62,8 @@ flowchart LR
   worden in de database afgedwongen met RLS — de frontend is nooit de beveiliging.
 - **Hosting:** Cloudflare Pages bouwt `main` (`npm run build` → `dist/`). `public/_redirects`
   stuurt alle routes naar `index.html`; `public/_headers` zet CSP, HSTS e.d. en caching.
-  **Vast adres: `https://motorapp.pages.dev`** (`src/lib/appAdres.js`). Cloudflare geeft elke
-  deploy ook een eigen adres (`<hash>.motorapp.pages.dev`) en elke branch een testadres; die
+  **Vast adres: `https://app.garagecockpit.nl`** (`src/lib/appAdres.js`). Cloudflare geeft elke
+  deploy ook een eigen adres (`<hash>.<project>.pages.dev`) en elke branch een testadres; die
   blijven altijd op die ene versie staan en krijgen dus nooit updates. Op zo'n adres toont
   `VerkeerdAdres.jsx` een waarschuwing met een knop naar het vaste adres, en links in e-mails
   (uitnodiging, wachtwoord vergeten) gaan altijd naar het vaste adres (`appOrigin()`).
@@ -82,7 +82,7 @@ motorapp/
 │  ├─ factuur-sjabloon.xlsx   # factuursjabloon van de zaak (zonder klantgegevens), zie §5
 │  ├─ icons/                  # app-iconen, badge, favicons
 │  ├─ larsson_voertuigen.json # opzoektabel onderdelen (Larsson), lazy geladen
-│  └─ autoscout-motorapp.user.js # Tampermonkey-script dat het AutoScout-formulier invult
+│  └─ autoscout-garagecockpit.user.js # Tampermonkey-script dat het AutoScout-formulier invult
 ├─ src/
 │  ├─ main.jsx                # React-start + import van lib/pwa.js
 │  ├─ App.jsx                 # sessie, rol bepalen, lazy laden Admin/Klant, foutvangnet
@@ -139,7 +139,7 @@ main.jsx → lib/pwa.js (service worker + installatievraag opvangen)
   token zelf. In de geïnstalleerde app op iOS is de opslag gescheiden van Safari: één keer
   inloggen in de app.
 - **Rol:** `checkIsAdmin()` leest `admins` (RLS: alleen de eigen rij). Een hint wordt in
-  `sessionStorage` (`motorapp_admin_v1`) bewaard zodat herladen geen laadscherm geeft. Die hint
+  `sessionStorage` (`garagecockpit_admin_v1`) bewaard zodat herladen geen laadscherm geeft. Die hint
   bepaalt alleen welk scherm je ziet; wat je mag lezen/schrijven bepaalt de database.
 - **Klant koppelen** (`koppelKlant`, alleen voor niet-admins): zoekt een `klanten`-rij op e-mail;
   bestaat die zonder account, dan wordt `user_id` gezet; anders wordt er een aangemaakt.
@@ -294,7 +294,7 @@ Bij **Afwerken** worden "Uitgevoerde werkzaamheden" en de km-stand uit de lijst 
   Koning" bij de K), één woord geldt als achternaam. Sorteren bovenaan de lijst
   (`SORTERINGEN`: achternaam A-Z/Z-A, merk en type, status, niet betaald eerst, binnen op,
   laatst toegevoegd); de keuze wordt per apparaat onthouden (`localStorage`
-  `motorapp_stalling_sortering`). De Excel-export volgt dezelfde volgorde. Bij een gekoppelde klant
+  `garagecockpit_stalling_sortering`). De Excel-export volgt dezelfde volgorde. Bij een gekoppelde klant
   tonen en sorteren de lijst en de export de actuele klantnaam (en telefoon), ook als de klant na
   het opslaan van de reservering is hernoemd. De kolom `nummer` bestaat
   nog, maar wordt niet meer getoond of ingevuld.
@@ -466,7 +466,7 @@ geblokkeerd is, zoals in een privévenster).
 
 ## 7. PWA en pushmeldingen
 
-- **Service worker** (`public/sw.js`, cache `motorapp-v3`): cachet alleen eigen bestanden.
+- **Service worker** (`public/sw.js`, cache `garagecockpit-v3`): cachet alleen eigen bestanden.
   Navigatie network-first met offline-fallback (alleen een echte HTML-pagina wordt als `/`
   bewaard); `/assets/*` cache-first (hash in de naam); `/icons/*` uit de cache en op de
   achtergrond ververst. Supabase/Cloudinary/RDW nooit. Toont pushmeldingen en opent bij een
@@ -577,7 +577,7 @@ Wijzigingen worden als migratie toegepast (Supabase → migraties) en per onderw
 `website_cms.sql` (website-beheer: tabellen, regels, startinhoud), `verkoop_extras.sql`
 (extra's bij verkoop), `onderhoudslijst.sql` (onderhoudslijst per afspraak), `facturen.sql`
 (factuurnummer en prijslijst), `winterstalling.sql` (stallingslijst, website-aanvraag, e-mail
-optioneel), `motorapp.sql` (bedrijfsgegevens, neutrale foutmeldingen), plus
+optioneel), `garagecockpit.sql` (bedrijfsgegevens, neutrale foutmeldingen), plus
 `supabase/functions/voorraad-prijscheck/schema.sql` en `inkoop-radar/schema.sql`. Ze zijn
 herhaalbaar. Tests (draaien in de SQL Editor, draaien alles terug): `rls-test.sql`,
 `dagcapaciteit-test.sql`, `website-test.sql`, `verkochte-voorraad-test.sql`, `website-cms-test.sql`,

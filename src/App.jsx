@@ -45,7 +45,7 @@ class FoutVangnet extends Component {
 }
 
 // Gecachte admin-hint: laadscherm voelt sneller aan bij refresh/wakeup
-const ADMIN_CACHE = 'motorapp_admin_v1'
+const ADMIN_CACHE = 'garagecockpit_admin_v1'
 const getCachedAdmin = () => { try { return sessionStorage.getItem(ADMIN_CACHE) === '1' } catch (_) { return false } }
 const setCachedAdmin = (v) => { try { sessionStorage.setItem(ADMIN_CACHE, v ? '1' : '0') } catch (_) {} }
 const clearCachedAdmin = () => { try { sessionStorage.removeItem(ADMIN_CACHE) } catch (_) {} }

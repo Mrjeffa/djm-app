@@ -2,7 +2,7 @@
 // De app kan het AutoScout-formulier niet zelf invullen (cross-origin), dus we
 // zetten alle gegevens klaar op twee manieren:
 //   1) meegecodeerd in de URL-hash, zodat het Tampermonkey-userscript
-//      (public/autoscout-motorapp.user.js) ze op de AutoScout-pagina kan invullen;
+//      (public/autoscout-garagecockpit.user.js) ze op de AutoScout-pagina kan invullen;
 //   2) op het klembord in leesbare vorm, zodat je ze handmatig of via de
 //      Claude-browserextensie kunt gebruiken (bv. als het formulier verandert).
 // AutoScout haalt techniek (kW, cc, gewicht, brandstof, bouwjaar) zelf uit de
@@ -54,7 +54,7 @@ const leesbaar = (p) => [
 // zodat de popup-blokkering niet toeslaat; klembord daarna (fire-and-forget).
 export const openAutoScout = (motor) => {
   const p = bouwPayload(motor);
-  const url = `${AS_START}#motorapp=${encodeURIComponent(b64(JSON.stringify(p)))}`;
+  const url = `${AS_START}#garagecockpit=${encodeURIComponent(b64(JSON.stringify(p)))}`;
   window.open(url, "_blank");
   try { navigator.clipboard?.writeText(leesbaar(p)); } catch { /* klembord geblokkeerd — ok */ }
 };

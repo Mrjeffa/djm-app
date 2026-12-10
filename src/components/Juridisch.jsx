@@ -206,7 +206,7 @@ export function JuridischModal({ type, T, onClose }) {
 
 // ── Cookiemelding bij eerste bezoek ─────────────────────────────────────────
 // Alleen functionele cookies/lokale opslag → informeren volstaat (geen consent-muur nodig).
-const COOKIE_KEY = "motorapp_cookie_melding_v1";
+const COOKIE_KEY = "garagecockpit_cookie_melding_v1";
 
 export function CookieBanner({ T, onToonPrivacy }) {
   const [gezien, setGezien] = useState(() => {

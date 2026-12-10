@@ -5575,8 +5575,8 @@ function WinterstallingPage({stalling:opgeslagen=[], klanten=[], onBewaar, onVer
   const [seizoen,setSeizoen]=useState(()=>WS.huidigSeizoen());
   const [filter,setFilter]=useState("alle");
   const [zoek,setZoek]=useState("");
-  const [sortering,setSorteringState]=useState(()=>{ try{ const v=localStorage.getItem("motorapp_stalling_sortering"); return WS.SORTERINGEN.some(x=>x.id===v)?v:"achternaam"; }catch{ return "achternaam"; } });
-  const setSortering=(v)=>{ setSorteringState(v); try{ localStorage.setItem("motorapp_stalling_sortering",v); }catch{} };
+  const [sortering,setSorteringState]=useState(()=>{ try{ const v=localStorage.getItem("garagecockpit_stalling_sortering"); return WS.SORTERINGEN.some(x=>x.id===v)?v:"achternaam"; }catch{ return "achternaam"; } });
+  const setSortering=(v)=>{ setSorteringState(v); try{ localStorage.setItem("garagecockpit_stalling_sortering",v); }catch{} };
   const [bewerk,setBewerk]=useState(null); // rij | {nieuw}
   const [afspraakVoor,setAfspraakVoor]=useState(null);
   const [doorzetten,setDoorzetten]=useState(false);
@@ -6051,7 +6051,7 @@ function InkoopRadarPage({leads=[], status=null, populair=[], bewaarDagen=5, onU
 
 export default function AdminApp(){
   const logo = merk(useBedrijf()); // logo-tekst; herrendert als de bedrijfsgegevens wijzigen
-  const [themeMode,setThemeMode]=useState(()=>{try{return localStorage.getItem("motorapp_admin_theme")||"automatisch"}catch{return"automatisch"}});
+  const [themeMode,setThemeMode]=useState(()=>{try{return localStorage.getItem("garagecockpit_admin_theme")||"automatisch"}catch{return"automatisch"}});
   const [sysDark,setSysDark]=useState(()=>typeof window!=="undefined"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
   useEffect(()=>{
     const mq=window.matchMedia("(prefers-color-scheme: dark)");
@@ -6059,7 +6059,7 @@ export default function AdminApp(){
     mq.addEventListener("change",h);
     return()=>mq.removeEventListener("change",h);
   },[]);
-  const setTheme=(mode)=>{setThemeMode(mode);try{localStorage.setItem("motorapp_admin_theme",mode)}catch{}};
+  const setTheme=(mode)=>{setThemeMode(mode);try{localStorage.setItem("garagecockpit_admin_theme",mode)}catch{}};
   const effectiveDark=themeMode==="donker"||(themeMode==="automatisch"&&sysDark);
   Object.assign(T,effectiveDark?T_DARK:T_LIGHT);
   const isMobile=useIsMobile();
